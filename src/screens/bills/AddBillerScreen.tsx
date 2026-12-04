@@ -47,13 +47,38 @@ export default function AddBillerScreen({ navigation, route }: Props) {
     ),
   ];
 
-  // replace(), so Save / Back on the form returns to the screen that opened "Add a biller"
+  // The form opens on top of this list, so its back arrow returns here. `fromPicker` tells the form to close
+  // both itself and this list after saving, back to the screen that opened "Add a biller".
   const choose = (b: Biller) =>
-    navigation.replace("BillForm", {
+    navigation.navigate("BillForm", {
       initial: { name: b.name, category: b.category, billerId: b.biller_id > 0 ? b.biller_id : undefined },
       persist,
+      fromPicker: true,
     });
-  const other = (cat: string, name?: string) => navigation.replace("BillForm", { initial: { name, category: cat }, persist });
+  const other = (cat: string, name?: string) =>
+    navigation.navigate("BillForm", { initial: { name, category: cat }, persist, fromPicker: true });
+
+  // Back (the arrow, the phone's back button, or the browser's) clears a search, then leaves a category,
+  // and only then leaves the screen.
+  const stepBack = (): boolean => {
+    if (query.trim()) {
+      setQuery("");
+      return true;
+    }
+    if (category) {
+      setCategory(null);
+      return true;
+    }
+    return false;
+  };
+  useEffect(
+    () =>
+      navigation.addListener("beforeRemove", (e) => {
+        if (e.data.action.type === "GO_BACK" && stepBack()) e.preventDefault();
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [navigation, query, category]
+  );
 
   const q = query.trim().toLowerCase();
   const searching = q.length > 0;
@@ -69,7 +94,7 @@ export default function AddBillerScreen({ navigation, route }: Props) {
       <ScreenHeader
         title={category && !searching ? category : "Add a biller"}
         subtitle={category && !searching ? "Choose who you pay" : "Pick a category or search"}
-        onBack={() => (category && !searching ? setCategory(null) : navigation.goBack())}
+        onBack={() => navigation.goBack()}
       />
 
       <View style={styles.searchBox}>

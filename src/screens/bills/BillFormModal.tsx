@@ -35,6 +35,10 @@ export default function BillFormModal({ navigation, route }: Props) {
   const editing = route.params?.edit;
   const initial = route.params?.initial;
   const persist = !!route.params?.persist; // opened from the tab bar's +: save right away instead of handing the bill to a setup screen
+  // Opened from the biller list: after saving, close this form and the list, back to where "Add a biller" was opened.
+  // The back arrow and Cancel only close this form, so they return to the list.
+  const fromPicker = !!route.params?.fromPicker;
+  const done = () => (fromPicker ? navigation.pop(2) : navigation.goBack());
   const [saving, setSaving] = useState(false);
 
   const [billerId] = useState<number | null>(editing?.billerId ?? initial?.billerId ?? null);
@@ -116,12 +120,12 @@ export default function BillFormModal({ navigation, route }: Props) {
 
     if (!persist) {
       publishBill(bill);
-      navigation.goBack();
+      done();
       return;
     }
     setSaving(true);
     (editing?.id ? updateSetupBill(editing.id, bill) : createSetupBill(bill))
-      .then(() => navigation.goBack())
+      .then(() => done())
       .catch((e) => {
         setSaving(false);
         setError(errorMessage(e));

@@ -154,12 +154,13 @@ export default function EditBillsScreen({ navigation }: Props) {
           </View>
         ) : null}
 
-        {bills.length > 0 ? <Text style={styles.hint}>Tap a bill to edit or delete it.</Text> : null}
+        {bills.length > 0 ? <Text style={styles.hint}>Tap a bill to edit or delete it. Changes are saved right away.</Text> : null}
       </ScrollView>
 
       <BottomAction>
         <View style={{ flex: 1 }}>
-          <Btn onPress={() => navigation.reset({ index: 0, routes: [{ name: "Analysis" }] })}>Save changes</Btn>
+          {/* every change is already saved as it's made, so this just returns to Profile */}
+          <Btn onPress={() => navigation.goBack()}>Done</Btn>
         </View>
       </BottomAction>
     </View>

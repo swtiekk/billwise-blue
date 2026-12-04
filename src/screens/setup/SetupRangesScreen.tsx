@@ -47,12 +47,14 @@ export default function SetupRangesScreen({ navigation, route }: Props) {
     try {
       if (edit) {
         await saveRangesEdit(draft);
+        navigation.goBack(); // back to Profile
+        return;
       } else {
         await submitSetup(buildSetupPayload(draft));
         reset();
         setUser((u) => (u ? { ...u, setupCompleted: true } : u));
       }
-      // reset() so the back button can't return to these screens; Analysis then opens Home
+      // After the first setup: reset() so the back button can't return to these screens; Analysis then opens Home
       navigation.reset({ index: 0, routes: [{ name: "Analysis" }] });
     } catch (e) {
       setError(errorMessage(e));

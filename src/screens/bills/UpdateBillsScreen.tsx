@@ -58,7 +58,7 @@ export default function UpdateBillsScreen({ navigation }: Props) {
     setFormError(null);
     try {
       await updateBillAmounts(items);
-      navigation.reset({ index: 0, routes: [{ name: "Analysis" }] }); // Loading -> Home with updated results
+      navigation.goBack(); // back to Profile; Home shows the updated results when opened
     } catch (e) {
       setFormError(errorMessage(e));
       setSaving(false);

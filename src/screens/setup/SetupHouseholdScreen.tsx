@@ -88,7 +88,7 @@ export default function SetupHouseholdScreen({ navigation, route }: Props) {
     setSaving(true);
     try {
       await saveHouseholdEdit(draft);
-      navigation.reset({ index: 0, routes: [{ name: "Analysis" }] }); // Save changes -> Loading -> Home
+      navigation.goBack(); // back to Profile; the next screen that loads gets the updated results
     } catch (e) {
       setError(errorMessage(e));
       setSaving(false);
