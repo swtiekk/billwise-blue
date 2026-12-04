@@ -13,7 +13,7 @@ import { Piso } from "../../components/Piso";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { BottomAction } from "../../components/BottomAction";
 import { FocusedStatusBar } from "../../components/FocusedStatusBar";
-import { BILL_CATEGORIES, END_OF_MONTH, dayLabel } from "../../constants/options";
+import { BILL_CATEGORIES } from "../../constants/options";
 import { guessCategoryLabel, scanBill } from "../../api/bills";
 import { errorMessage } from "../../api/client";
 import { createSetupBill, updateBillAmounts, previewPriority, type PriorityPreview } from "../../api/edit";
@@ -280,7 +280,6 @@ export default function ScanBillScreen({ navigation, route }: Props) {
               </View>
               <Field label="Amount (₱)" value={amount} onChange={setAmount} placeholder="0.00" keyboardType="numeric" />
               <DateField label="Due date" value={dueDate} onChange={setDueDate} />
-              {dueDate ? <Text style={styles.reminderEdit}>Reminds you {reminderText(dueDate)}.</Text> : null}
             </>
           ) : (
             <>
@@ -295,7 +294,6 @@ export default function ScanBillScreen({ navigation, route }: Props) {
                 <Row label="Category" value={category} />
                 <Row label="Amount" value={fmt(Number(amount) || 0)} />
                 <Row label="Due date" value={formatLong(dueDate)} last />
-                {dueDate ? <Text style={styles.reminderCard}>Reminds you {reminderText(dueDate)}.</Text> : null}
               </View>
             </>
           )}
@@ -404,16 +402,6 @@ export default function ScanBillScreen({ navigation, route }: Props) {
   );
 }
 
-/**
- * The bill's exact due date is used for this month only; its day becomes the monthly reminder,
- * the same "Remind me every month on" that a manually added bill asks for.
- */
-function reminderText(dueDate: string): string {
-  const day = Number(dueDate.slice(8, 10));
-  if (!day) return "every month";
-  return day === END_OF_MONTH ? "every month at the end of the month" : `every month on the ${dayLabel(day)}`;
-}
-
 function Row({ label, value, last }: { label: string; value: string; last?: boolean }) {
   return (
     <View style={[styles.row, !last && styles.rowDivider]}>
@@ -474,8 +462,6 @@ const styles = StyleSheet.create({
   rowDivider: { borderBottomWidth: 1, borderBottomColor: "#E6EEFB" },
   rowLabel: { fontSize: 13, color: C.muted },
   rowValue: { flex: 1, textAlign: "right", fontSize: 15, fontWeight: "600", color: C.text },
-  reminderCard: { fontSize: 12, color: C.muted, textAlign: "right", marginTop: -10, paddingBottom: 14 },
-  reminderEdit: { fontSize: 12, color: C.muted, marginTop: -8, marginBottom: 16 },
   error: { color: C.red, fontSize: 13, marginTop: 12 },
   debugToggle: { fontSize: 12, color: C.sub, textDecorationLine: "underline" },
   rawBox: { marginTop: 8, padding: 12, backgroundColor: "#EEF2F7", borderRadius: 12 },
