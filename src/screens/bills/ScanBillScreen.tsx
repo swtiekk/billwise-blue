@@ -13,7 +13,7 @@ import { Piso } from "../../components/Piso";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { BottomAction } from "../../components/BottomAction";
 import { FocusedStatusBar } from "../../components/FocusedStatusBar";
-import { BILL_CATEGORIES } from "../../constants/options";
+import { BILL_CATEGORIES, END_OF_MONTH, dayLabel } from "../../constants/options";
 import { guessCategoryLabel, scanBill } from "../../api/bills";
 import { errorMessage } from "../../api/client";
 import { createSetupBill, updateBillAmounts, previewPriority, type PriorityPreview } from "../../api/edit";
@@ -280,6 +280,7 @@ export default function ScanBillScreen({ navigation, route }: Props) {
               </View>
               <Field label="Amount (₱)" value={amount} onChange={setAmount} placeholder="0.00" keyboardType="numeric" />
               <DateField label="Due date" value={dueDate} onChange={setDueDate} />
+              {dueDate ? <Text style={styles.reminder}>{reminderText(dueDate)}</Text> : null}
             </>
           ) : (
             <>
@@ -295,6 +296,7 @@ export default function ScanBillScreen({ navigation, route }: Props) {
                 <Row label="Amount" value={fmt(Number(amount) || 0)} />
                 <Row label="Due date" value={formatLong(dueDate)} last />
               </View>
+              {dueDate ? <Text style={styles.reminder}>{reminderText(dueDate)}</Text> : null}
             </>
           )}
 
@@ -402,6 +404,12 @@ export default function ScanBillScreen({ navigation, route }: Props) {
   );
 }
 
+// A scanned bill's day of the month becomes its monthly reminder.
+function reminderText(dueDate: string): string {
+  const day = Number(dueDate.slice(8, 10));
+  return day === END_OF_MONTH ? "Reminds you at the end of every month." : `Reminds you every ${dayLabel(day)} of the month.`;
+}
+
 function Row({ label, value, last }: { label: string; value: string; last?: boolean }) {
   return (
     <View style={[styles.row, !last && styles.rowDivider]}>
@@ -466,6 +474,7 @@ const styles = StyleSheet.create({
   debugToggle: { fontSize: 12, color: C.sub, textDecorationLine: "underline" },
   rawBox: { marginTop: 8, padding: 12, backgroundColor: "#EEF2F7", borderRadius: 12 },
   rawText: { fontSize: 11, color: C.text, lineHeight: 16 },
+  reminder: { fontSize: 12, color: C.muted, marginTop: 8 },
 
   bigCard: { backgroundColor: C.surface, borderRadius: 22, padding: 16, flexDirection: "row", alignItems: "center", gap: 14 },
   bigIcon: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center" },
