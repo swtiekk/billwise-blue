@@ -17,6 +17,8 @@ import { amountLabel, type BudgetBill } from "../../api/bills";
 import { daysUntil, formatShort, monthYear, toISO } from "../../utils/dates";
 import type { RootStackParamList } from "../../navigation/routes";
 import { SAFE_TOP } from "../../layout";
+import { FadeIn } from "../../components/Motion";
+import { SkeletonBlock, SkeletonCard } from "../../components/SkeletonCard";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Budget">;
 type Period = "until" | "later" | "all";
@@ -114,7 +116,18 @@ export default function BudgetScreen({ navigation }: Props) {
           })}
         </View>
 
+        {/* first load, nothing saved yet: placeholders instead of an empty "Nothing left" */}
+        {loading && bills.length === 0 ? (
+          <View style={{ gap: 10 }}>
+            <SkeletonBlock height={120} />
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+          </View>
+        ) : null}
+
         {/* still to pay + how it splits by priority */}
+        {loading && bills.length === 0 ? null : (
         <View style={[styles.card, sh.sm]}>
           <Text style={styles.cardLabel}>Still to pay{period === "until" && payday ? ` before ${formatShort(payday)}` : ""}</Text>
           <Text style={styles.cardValue}>{unpaid.length ? rangeText(stillToPay.min, stillToPay.max) : "Nothing left"}</Text>
@@ -136,6 +149,7 @@ export default function BudgetScreen({ navigation }: Props) {
             </>
           ) : null}
         </View>
+        )}
 
         {/* deferral suggestion (only when at risk / critical) */}
         {showDeferral ? (
@@ -169,8 +183,10 @@ export default function BudgetScreen({ navigation }: Props) {
           return (
             <View key={g} style={{ gap: 10 }}>
               <Text style={[styles.groupTitle, { color: st.fg }]}>{st.group}</Text>
-              {list.map((b) => (
-                <PriorityBillRow key={b.id} bill={b} onPress={() => open(b)} />
+              {list.map((b, i) => (
+                <FadeIn key={b.id} index={i}>
+                  <PriorityBillRow bill={b} onPress={() => open(b)} />
+                </FadeIn>
               ))}
             </View>
           );

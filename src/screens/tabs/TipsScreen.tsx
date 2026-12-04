@@ -22,6 +22,7 @@ import { STATUS } from "../../utils/statusStyle";
 import { daysUntil, formatShort } from "../../utils/dates";
 import type { RootStackParamList } from "../../navigation/routes";
 import { SAFE_TOP } from "../../layout";
+import { SkeletonBlock, SkeletonCard } from "../../components/SkeletonCard";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Tips">;
 
@@ -139,6 +140,15 @@ export default function TipsScreen({ navigation }: Props) {
         </View>
 
         {riskError ? <Text style={styles.errorText}>{riskError}</Text> : null}
+
+        {/* first load: placeholders where the pay breakdown and tips will appear */}
+        {!risk && !riskError ? (
+          <View style={{ gap: 10 }}>
+            <SkeletonBlock height={190} />
+            <SkeletonCard />
+            <SkeletonCard />
+          </View>
+        ) : null}
 
         {/* where the pay goes */}
         {status && risk ? (

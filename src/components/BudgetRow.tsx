@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { View, Pressable, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { PressableScale } from "./Motion";
 import { ChevronDown } from "lucide-react-native";
 import { C, sh } from "../theme";
 import { Text } from "../ui/Text";
@@ -39,7 +40,7 @@ export function BudgetRow({ bill, rank }: { bill: BudgetBill; rank: number }) {
   ];
 
   return (
-    <Pressable onPress={() => setOpen((o) => !o)} style={[styles.card, sh.sm]}>
+    <PressableScale onPress={() => setOpen((o) => !o)} scaleTo={0.985} style={[styles.card, sh.sm]}>
       <View style={styles.row}>
         <View>
           <View style={styles.icon}>
@@ -82,7 +83,7 @@ export function BudgetRow({ bill, rank }: { bill: BudgetBill; rank: number }) {
           <Text style={styles.explain}>{explainBill(bill)}</Text>
         </View>
       ) : null}
-    </Pressable>
+    </PressableScale>
   );
 }
 

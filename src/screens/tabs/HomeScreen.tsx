@@ -19,6 +19,7 @@ import { scheduleBillReminders, clearReminders } from "../../notifications/remin
 import { getRemindersEnabled } from "../../notifications/settings";
 import type { RootStackParamList } from "../../navigation/routes";
 import { SAFE_TOP } from "../../layout";
+import { FadeIn } from "../../components/Motion";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
@@ -105,7 +106,9 @@ export default function HomeScreen({ navigation }: Props) {
 
         <View style={{ gap: 10 }}>
           {payFirst.map((b, i) => (
-            <RankedBillCard key={b.id} bill={b} rank={i + 1} onPress={() => navigation.navigate("BillDetail", { id: b.id })} />
+            <FadeIn key={b.id} index={i}>
+              <RankedBillCard bill={b} rank={i + 1} onPress={() => navigation.navigate("BillDetail", { id: b.id })} />
+            </FadeIn>
           ))}
           {payFirst.length === 0 && loading ? (
             <>

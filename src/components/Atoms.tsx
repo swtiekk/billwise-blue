@@ -5,6 +5,7 @@ import { C, sh } from "../theme";
 import { Text } from "../ui/Text";
 import { FONT, MAX_SYSTEM_FONT_MULTIPLIER, BASE_TEXT_SCALE } from "../typography";
 import { useTextScale } from "../context/TextSizeContext";
+import { PressableScale } from "./Motion";
 
 // ── Field label ──────────────────────────────────────────────────
 export function FL({ children }: { children: string }) {
@@ -116,12 +117,9 @@ export function Btn({
   const textColor = { primary: "#FFF", outline: C.primary, danger: C.red }[variant];
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [styles.btn, ...variantStyle, pressed && { opacity: 0.88, transform: [{ scale: 0.99 }] }]}
-    >
+    <PressableScale onPress={onPress} scaleTo={0.97} style={[styles.btn, ...variantStyle]}>
       <Text style={{ fontSize: 15, fontWeight: "700", color: textColor }}>{children}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

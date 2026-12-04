@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Pressable, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { PressableScale } from "./Motion";
 import { C, sh, fmt } from "../theme";
 import { Text } from "../ui/Text";
 import { CategoryIcon } from "./CategoryIcon";
@@ -20,7 +21,7 @@ export function PriorityBillRow({ bill, onPress }: { bill: BudgetBill; onPress?:
     : amountLabel(bill);
 
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, sh.sm, paid && { opacity: 0.65 }, pressed && { transform: [{ scale: 0.985 }] }]}>
+    <PressableScale onPress={onPress} style={[styles.row, sh.sm, paid && { opacity: 0.65 }]}>
       <View style={[styles.edge, { backgroundColor: paid ? "#B9CDEE" : edge }]} />
       <View style={styles.icon}>
         <CategoryIcon category={bill.category} size={20} />
@@ -32,7 +33,7 @@ export function PriorityBillRow({ bill, onPress }: { bill: BudgetBill; onPress?:
         </Text>
       </View>
       <Text style={styles.amount}>{amount}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

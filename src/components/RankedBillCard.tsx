@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Pressable, StyleSheet } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { PressableScale } from "./Motion";
 import { C, sh } from "../theme";
 import { Text } from "../ui/Text";
 import { CategoryIcon } from "./CategoryIcon";
@@ -11,7 +12,7 @@ import { BudgetBill, amountLabel } from "../api/bills";
 export function RankedBillCard({ bill, rank, onPress }: { bill: BudgetBill; rank: number; onPress?: () => void }) {
   const due = dueText(bill.dueDate);
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.row, sh.sm, pressed && { transform: [{ scale: 0.985 }] }]}>
+    <PressableScale onPress={onPress} style={[styles.row, sh.sm]}>
       <View style={styles.rank}>
         <Text style={styles.rankText}>{rank}</Text>
       </View>
@@ -26,7 +27,7 @@ export function RankedBillCard({ bill, rank, onPress }: { bill: BudgetBill; rank
         <Text style={styles.amount}>{amountLabel(bill)}</Text>
         <PriorityChip priority={bill.priority} />
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 

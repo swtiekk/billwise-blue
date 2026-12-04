@@ -22,6 +22,7 @@ import { Toggle } from "../../components/Atoms";
 import { formatShort } from "../../utils/dates";
 import type { RootStackParamList } from "../../navigation/routes";
 import { SAFE_TOP } from "../../layout";
+import { SkeletonBlock } from "../../components/SkeletonCard";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Profile">;
 
@@ -125,7 +126,11 @@ export default function ProfileScreen({ navigation }: Props) {
           {summary.map((s) => (
             <View key={s.label} style={[styles.tile, { backgroundColor: s.bg }]}>
               <Text style={styles.tileLabel}>{s.label}</Text>
-              <Text style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit>{s.value}</Text>
+              {s.value === "—" && !setup ? (
+                <SkeletonBlock height={20} width={48} style={{ marginTop: 6, borderRadius: 8, backgroundColor: "#FFFFFFB3" }} />
+              ) : (
+                <Text style={styles.tileValue} numberOfLines={1} adjustsFontSizeToFit>{s.value}</Text>
+              )}
             </View>
           ))}
         </View>

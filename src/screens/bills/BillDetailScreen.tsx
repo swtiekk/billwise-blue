@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { View, Pressable, ScrollView, StyleSheet } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { Check, Clock } from "lucide-react-native";
@@ -17,7 +17,7 @@ import { setBillPaid, setBillDeferred } from "../../api/edit";
 import { errorMessage } from "../../api/client";
 import { BILL_CATEGORIES, dayLabel } from "../../constants/options";
 import { STATUS_CONFIG } from "../../data";
-import { formatLong } from "../../utils/dates";
+import { daysUntil, formatLong } from "../../utils/dates";
 import { priorityReasons } from "../../utils/priorityReasons";
 import type { RootStackParamList } from "../../navigation/routes";
 
@@ -30,6 +30,9 @@ export default function BillDetailScreen({ navigation, route }: Props) {
   const { bills, loaded, refresh } = useBills();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // "Mark as paid" shows its result at once and saves in the background; it goes back if saving fails.
+  const [paidOverride, setPaidOverride] = useState<boolean | null>(null);
+  const paying = useRef(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -49,8 +52,15 @@ export default function BillDetailScreen({ navigation, route }: Props) {
     );
   }
 
-  const paid = bill.status === "paid";
-  const st = STATUS_CONFIG[bill.status];
+  const paid = paidOverride ?? bill.status === "paid";
+  // While the change is saving, show the status it will have (an unpaid bill's status comes from its due date).
+  const unpaidStatus = (): keyof typeof STATUS_CONFIG => {
+    if (!bill.dueDate) return "upcoming";
+    const d = daysUntil(bill.dueDate);
+    return d < 0 ? "overdue" : d <= 3 ? "due-soon" : "upcoming";
+  };
+  const status = paidOverride == null ? bill.status : paidOverride ? "paid" : bill.status === "paid" ? unpaidStatus() : bill.status;
+  const st = STATUS_CONFIG[status];
   const scanned = bill.amount != null && !bill.isDaily;
   const rangeOpen = bill.amountMax > bill.amountMin;
   const reasons = bill.priority ? priorityReasons(bill) : [];
@@ -70,15 +80,20 @@ export default function BillDetailScreen({ navigation, route }: Props) {
   }
 
   const togglePaid = async () => {
-    setBusy(true);
+    if (paying.current) return;
+    paying.current = true;
+    const next = !paid;
+    setPaidOverride(next); // show it right away
     setError(null);
     try {
-      await setBillPaid(bill.id, !paid);
+      await setBillPaid(bill.id, next);
       await refresh();
+      setPaidOverride(null); // the saved bill now says the same thing
     } catch (e) {
-      setError(errorMessage(e));
+      setPaidOverride(null); // put it back
+      setError(`Couldn't save. ${errorMessage(e)}`);
     } finally {
-      setBusy(false);
+      paying.current = false;
     }
   };
 
@@ -218,7 +233,7 @@ export default function BillDetailScreen({ navigation, route }: Props) {
           ) : null}
           {!bill.isDaily ? (
             <Btn variant={paid ? "primary" : "outline"} onPress={busy ? () => {} : togglePaid}>
-              {busy ? "Saving…" : paid ? "Mark as unpaid" : "Mark as paid"}
+              {paid ? "Mark as unpaid" : "Mark as paid"}
             </Btn>
           ) : null}
         </View>

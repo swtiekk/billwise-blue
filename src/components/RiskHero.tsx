@@ -1,5 +1,6 @@
 import React from "react";
-import { View, StyleSheet } from "react-native";
+import { Animated, View, StyleSheet } from "react-native";
+import { useAnimatedColor } from "./Motion";
 import { C, fmt } from "../theme";
 import { Text } from "../ui/Text";
 import { STATUS } from "../utils/statusStyle";
@@ -31,17 +32,20 @@ export function runway(risk: RiskAssessment): { total: number; covered: number }
 
 /** The Home headline: one color, one sentence, one bar. The numbers behind it sit underneath. */
 export function RiskHero({ risk }: { risk: RiskAssessment | null }) {
+  // When the level changes (e.g. Stable -> At risk), the card's colours fade over instead of jumping.
+  const heroBg = useAnimatedColor(risk ? STATUS[risk.label].bg : C.primaryLt);
+  const solidBg = useAnimatedColor(risk ? SOLID[risk.label] : C.primaryLt);
+
   if (!risk) {
     return (
-      <View style={[styles.hero, { backgroundColor: C.primaryLt }]}>
+      <Animated.View style={[styles.hero, { backgroundColor: heroBg }]}>
         <Text style={[styles.sentence, { color: C.muted }]}>Checking your budget…</Text>
-      </View>
+      </Animated.View>
     );
   }
 
   const label = risk.label;
   const s = STATUS[label];
-  const solid = SOLID[label];
   const { total, covered } = runway(risk);
   const remMin = Number(risk.remaining_budget_min);
   const remMax = Number(risk.remaining_budget_max);
@@ -58,11 +62,11 @@ export function RiskHero({ risk }: { risk: RiskAssessment | null }) {
   const overdueReason = risk.overdue_reason ?? null;
 
   return (
-    <View style={[styles.hero, { backgroundColor: s.bg }]}>
+    <Animated.View style={[styles.hero, { backgroundColor: heroBg }]}>
       <View style={styles.topRow}>
-        <View style={[styles.pill, { backgroundColor: solid }]}>
+        <Animated.View style={[styles.pill, { backgroundColor: solidBg }]}>
           <Text style={styles.pillText}>{s.label}</Text>
-        </View>
+        </Animated.View>
         <Text style={[styles.small, { color: s.fg }]}>
           {total === 0 ? "Payday today" : `Payday in ${total} day${total === 1 ? "" : "s"}`}
         </Text>
@@ -72,7 +76,7 @@ export function RiskHero({ risk }: { risk: RiskAssessment | null }) {
       <Text style={[styles.sub, { color: s.fg }]}>{overdueReason ?? sub}</Text>
 
       <View style={[styles.track, { backgroundColor: `${s.fg}2E` }]}>
-        <View style={[styles.fill, { backgroundColor: solid, width: `${total === 0 ? 100 : Math.round((covered / total) * 100)}%` }]} />
+        <Animated.View style={[styles.fill, { backgroundColor: solidBg, width: `${total === 0 ? 100 : Math.round((covered / total) * 100)}%` }]} />
       </View>
       <View style={styles.topRow}>
         <Text style={[styles.small, { color: s.fg }]}>Today</Text>
@@ -93,7 +97,7 @@ export function RiskHero({ risk }: { risk: RiskAssessment | null }) {
           </Text>
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 

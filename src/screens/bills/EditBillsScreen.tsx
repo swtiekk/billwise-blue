@@ -19,6 +19,8 @@ import { showMessage } from "../../utils/confirm";
 import { subscribeBill } from "../../navigation/billBus";
 import { BILL_CATEGORIES, END_OF_MONTH, dayLabel } from "../../constants/options";
 import type { RootStackParamList } from "../../navigation/routes";
+import { FadeIn, PressableScale } from "../../components/Motion";
+import { SkeletonCard } from "../../components/SkeletonCard";
 
 type Props = NativeStackScreenProps<RootStackParamList, "EditBills">;
 
@@ -126,18 +128,24 @@ export default function EditBillsScreen({ navigation }: Props) {
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
         <View style={{ flexDirection: "row", gap: 10 }}>
-          <Pressable onPress={() => navigation.navigate("ScanBill")} style={({ pressed }) => [styles.pill, pressed && { opacity: 0.85 }]}>
+          <PressableScale onPress={() => navigation.navigate("ScanBill")} style={styles.pill}>
             <ScanLine size={18} color={C.primary} strokeWidth={2} />
             <Text style={styles.pillLabel}>Scan a bill</Text>
-          </Pressable>
-          <Pressable onPress={() => navigation.navigate("AddBiller")} style={({ pressed }) => [styles.pill, pressed && { opacity: 0.85 }]}>
+          </PressableScale>
+          <PressableScale onPress={() => navigation.navigate("AddBiller")} style={styles.pill}>
             <Plus size={18} color={C.primary} strokeWidth={2} />
             <Text style={styles.pillLabel}>Add a biller</Text>
-          </Pressable>
+          </PressableScale>
         </View>
 
-        {group("Monthly bills", monthly)}
-        {group("Daily costs", daily)}
+        {bills.length === 0 && loading ? (
+          <View style={{ gap: 10 }}>
+            <SkeletonCard />
+            <SkeletonCard />
+          </View>
+        ) : null}
+        <FadeIn index={0}>{group("Monthly bills", monthly)}</FadeIn>
+        <FadeIn index={1}>{group("Daily costs", daily)}</FadeIn>
 
         {bills.length === 0 && !loading ? (
           <View style={styles.empty}>
