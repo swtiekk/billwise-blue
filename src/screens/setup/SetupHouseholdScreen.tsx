@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Pressable, Alert, StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
 import { Plus, Trash2, Users, ChevronRight } from "lucide-react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { C, sh } from "../../theme";
@@ -13,6 +13,7 @@ import { useSession } from "../../context/SessionContext";
 import { useLoadDraft } from "../../hooks/useLoadDraft";
 import { saveHouseholdEdit } from "../../api/edit";
 import { errorMessage } from "../../api/client";
+import { confirmAction } from "../../utils/confirm";
 import { HOUSING_TYPES, DEPENDENT_RELATIONSHIPS } from "../../constants/options";
 import type { RootStackParamList } from "../../navigation/routes";
 
@@ -56,13 +57,11 @@ export default function SetupHouseholdScreen({ navigation, route }: Props) {
 
   const askRemove = (id: string, serverId: number | undefined, name: string) => {
     if (!edit || serverId == null) return removeEarner(id);
-    Alert.alert(
+    confirmAction(
       `Remove ${name}?`,
       "Their income details are removed. Your bills are kept and moved to another earner.",
-      [
-        { text: "Cancel", style: "cancel" },
-        { text: "Remove", style: "destructive", onPress: () => removeEarner(id) },
-      ]
+      "Remove",
+      () => removeEarner(id)
     );
   };
 
