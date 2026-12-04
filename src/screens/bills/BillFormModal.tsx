@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, ScrollView, KeyboardAvoidingView, StyleSheet } from "react-native";
+import { View, Pressable, ScrollView, KeyboardAvoidingView, StyleSheet } from "react-native";
+import { Trash2 } from "lucide-react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { C, sh } from "../../theme";
 import { Text } from "../../ui/Text";
@@ -12,7 +13,8 @@ import { BILL_CATEGORIES, DAY_OPTIONS, dayFromLabel, dayLabel } from "../../cons
 import { getBillers, type Biller } from "../../api/billers";
 import { categoryFromText } from "../../api/bills";
 import { publishBill, type BillInput } from "../../navigation/billBus";
-import { createSetupBill, updateSetupBill } from "../../api/edit";
+import { createSetupBill, deleteSetupBill, updateSetupBill } from "../../api/edit";
+import { confirmAction, showMessage } from "../../utils/confirm";
 import { errorMessage } from "../../api/client";
 import type { RootStackParamList } from "../../navigation/routes";
 
@@ -71,6 +73,18 @@ export default function BillFormModal({ navigation, route }: Props) {
   }, []);
 
   const billerName = selected?.name ?? initial?.name ?? editing?.name ?? "";
+
+  // Opened from My billers on a saved bill: delete lives here instead of on the list.
+  const canDelete = !!route.params?.canDelete && !!editing?.id;
+  const remove = () =>
+    confirmAction(`Delete ${editing?.name ?? "this bill"}?`, "This removes the bill from your budget.", "Delete", async () => {
+      try {
+        await deleteSetupBill(editing!.id as string);
+        navigation.goBack();
+      } catch (e) {
+        showMessage("Couldn't delete the bill", errorMessage(e));
+      }
+    });
 
   const save = () => {
     if (saving) return;
@@ -176,6 +190,13 @@ export default function BillFormModal({ navigation, route }: Props) {
         </View>
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
+
+        {canDelete ? (
+          <Pressable onPress={remove} style={({ pressed }) => [styles.deleteBtn, pressed && { opacity: 0.7 }]}>
+            <Trash2 size={18} color={C.red} strokeWidth={2} />
+            <Text style={styles.deleteText}>Delete bill</Text>
+          </Pressable>
+        ) : null}
       </ScrollView>
       </KeyboardAvoidingView>
 
@@ -202,4 +223,6 @@ const styles = StyleSheet.create({
   toggleLabel: { fontSize: 14, fontWeight: "600", color: C.text },
   toggleSub: { fontSize: 12, color: C.muted, marginTop: 2 },
   error: { color: C.red, fontSize: 13, marginTop: 12 },
+  deleteBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 24, paddingVertical: 12, borderRadius: 99, backgroundColor: C.redBg },
+  deleteText: { fontSize: 14, fontWeight: "700", color: C.red },
 });

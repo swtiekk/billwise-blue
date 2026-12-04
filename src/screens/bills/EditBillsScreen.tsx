@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect } from "react";
 import { View, Pressable, ScrollView, RefreshControl, StyleSheet } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { ScanLine, PenLine, Pencil, Trash2 } from "lucide-react-native";
+import { ScanLine, Plus, ChevronRight } from "lucide-react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { C, sh } from "../../theme";
+import { C, sh, fmt } from "../../theme";
 import { Text } from "../../ui/Text";
 import { Btn } from "../../components/Atoms";
 import { CategoryIcon } from "../../components/CategoryIcon";
@@ -13,20 +13,28 @@ import { BottomAction } from "../../components/BottomAction";
 import { FocusedStatusBar } from "../../components/FocusedStatusBar";
 import { useBills } from "../../hooks/useBills";
 import { BudgetBill, amountLabel } from "../../api/bills";
-import { createSetupBill, deleteSetupBill, updateSetupBill } from "../../api/edit";
+import { createSetupBill, updateSetupBill } from "../../api/edit";
 import { errorMessage } from "../../api/client";
-import { confirmAction, showMessage } from "../../utils/confirm";
+import { showMessage } from "../../utils/confirm";
 import { subscribeBill } from "../../navigation/billBus";
-import { BILL_CATEGORIES } from "../../constants/options";
+import { BILL_CATEGORIES, END_OF_MONTH, dayLabel } from "../../constants/options";
 import type { RootStackParamList } from "../../navigation/routes";
 
 type Props = NativeStackScreenProps<RootStackParamList, "EditBills">;
 
-const PRIORITY_STYLE = {
-  High: { bg: C.redBg, text: C.red },
-  Medium: { bg: C.amberBg, text: C.amber },
-  Low: { bg: "#F1F5F9", text: C.sub },
-} as const;
+const PRIORITY_COLOR = { High: C.red, Medium: C.amber, Low: C.sub } as const;
+const DAYS_PER_MONTH = 30; // a daily cost is stored as its monthly equivalent (setup_views.py)
+
+/** "Electricity · every 3rd" */
+const whenText = (b: BudgetBill) => {
+  const day = b.reminderDay ?? b.dueDay ?? (b.dueDate ? Number(b.dueDate.slice(8, 10)) : null);
+  if (!day) return b.categoryDesc;
+  return `${b.categoryDesc} · ${day === END_OF_MONTH ? "end of month" : `every ${dayLabel(day)}`}`;
+};
+
+/** Daily costs show the per-day amount, like the Bills tab. */
+const amountText = (b: BudgetBill) =>
+  b.isDaily ? `${fmt(Math.round((b.amountMin / DAYS_PER_MONTH) * 100) / 100)} a day` : amountLabel(b);
 
 export default function EditBillsScreen({ navigation }: Props) {
   const { bills, loading, error, refresh } = useBills();
@@ -67,24 +75,46 @@ export default function EditBillsScreen({ navigation }: Props) {
         min: b.amountMin,
         max: b.amountMax,
       },
+      canDelete: true,
     });
 
-  const confirmDelete = (b: BudgetBill) =>
-    // Alert with buttons does nothing on the web, so this uses confirmAction (the browser's confirm box there).
-    confirmAction(`Delete ${b.name}?`, "This removes the bill from your budget.", "Delete", async () => {
-      try {
-        await deleteSetupBill(b.id);
-        await refresh();
-      } catch (e) {
-        showMessage("Couldn't delete the bill", errorMessage(e));
-      }
-    });
+  const monthly = bills.filter((b) => !b.isDaily);
+  const daily = bills.filter((b) => b.isDaily);
+
+  const row = (b: BudgetBill, last: boolean) => (
+    <Pressable
+      key={b.id}
+      onPress={() => edit(b)}
+      style={({ pressed }) => [styles.row, !last && styles.rowDivider, pressed && { opacity: 0.7 }]}
+    >
+      <View style={styles.iconWrap}>
+        <CategoryIcon category={b.category} size={20} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={styles.name} numberOfLines={1}>{b.name}</Text>
+        <Text style={styles.sub} numberOfLines={1}>{b.isDaily ? "Daily cost" : whenText(b)}</Text>
+      </View>
+      <View style={{ alignItems: "flex-end" }}>
+        <Text style={styles.amount}>{amountText(b)}</Text>
+        {b.priority ? <Text style={[styles.priority, { color: PRIORITY_COLOR[b.priority] }]}>{b.priority}</Text> : null}
+      </View>
+      <ChevronRight size={18} color={C.muted} strokeWidth={2} />
+    </Pressable>
+  );
+
+  const group = (title: string, list: BudgetBill[]) =>
+    list.length === 0 ? null : (
+      <View style={{ gap: 6 }}>
+        <Text style={styles.groupTitle}>{title}</Text>
+        <View style={[styles.group, sh.sm]}>{list.map((b, i) => row(b, i === list.length - 1))}</View>
+      </View>
+    );
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <FocusedStatusBar style="dark" />
       <ScreenHeader
-        title="Edit budget items"
+        title="My billers"
         subtitle={`${bills.length} bill${bills.length === 1 ? "" : "s"}`}
         onBack={() => navigation.goBack()}
       />
@@ -95,63 +125,28 @@ export default function EditBillsScreen({ navigation }: Props) {
       >
         {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
-        <View style={{ flexDirection: "row", gap: 12 }}>
-          <Pressable onPress={() => navigation.navigate("ScanBill")} style={({ pressed }) => [styles.action, pressed && { opacity: 0.85 }]}>
-            <View style={styles.actionIcon}>
-              <ScanLine size={22} color={C.primary} strokeWidth={1.9} />
-            </View>
-            <Text style={styles.actionLabel}>Scan a bill</Text>
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <Pressable onPress={() => navigation.navigate("ScanBill")} style={({ pressed }) => [styles.pill, pressed && { opacity: 0.85 }]}>
+            <ScanLine size={18} color={C.primary} strokeWidth={2} />
+            <Text style={styles.pillLabel}>Scan a bill</Text>
           </Pressable>
-          <Pressable onPress={() => navigation.navigate("AddBiller")} style={({ pressed }) => [styles.action, pressed && { opacity: 0.85 }]}>
-            <View style={styles.actionIcon}>
-              <PenLine size={22} color={C.primary} strokeWidth={1.9} />
-            </View>
-            <Text style={styles.actionLabel}>Add a biller</Text>
+          <Pressable onPress={() => navigation.navigate("AddBiller")} style={({ pressed }) => [styles.pill, pressed && { opacity: 0.85 }]}>
+            <Plus size={18} color={C.primary} strokeWidth={2} />
+            <Text style={styles.pillLabel}>Add a biller</Text>
           </Pressable>
         </View>
 
-        <View style={{ gap: 10 }}>
-          {bills.map((b) => (
-            <View key={b.id} style={[styles.card, sh.sm]}>
-              <View style={styles.iconWrap}>
-                <CategoryIcon category={b.category} size={20} />
-              </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={styles.name} numberOfLines={1}>{b.name}</Text>
-                <Text style={styles.sub} numberOfLines={1}>{b.categoryDesc}, due day {b.dueDay ?? "—"}</Text>
-                <Text style={styles.amount}>{amountLabel(b)}</Text>
-                <View style={styles.badgeRow}>
-                  {b.priority ? (
-                    <View style={[styles.badge, { backgroundColor: PRIORITY_STYLE[b.priority].bg }]}>
-                      <Text style={[styles.badgeText, { color: PRIORITY_STYLE[b.priority].text }]}>{b.priority} priority</Text>
-                    </View>
-                  ) : null}
-                  {b.classification ? (
-                    <View style={[styles.badge, { backgroundColor: b.classification === "Non-deferrable" ? C.indigoBg : C.greenBg }]}>
-                      <Text style={[styles.badgeText, { color: b.classification === "Non-deferrable" ? C.indigo : C.green }]}>
-                        {b.classification === "Non-deferrable" ? "Must pay" : "Can wait"}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-              </View>
-              <Pressable onPress={() => edit(b)} hitSlop={8} style={styles.iconBtn}>
-                <Pencil size={17} color={C.primary} strokeWidth={1.9} />
-              </Pressable>
-              <Pressable onPress={() => confirmDelete(b)} hitSlop={8} style={[styles.iconBtn, { backgroundColor: C.redBg }]}>
-                <Trash2 size={17} color={C.red} strokeWidth={1.9} />
-              </Pressable>
-            </View>
-          ))}
-          {bills.length === 0 && !loading ? (
-            <View style={styles.empty}>
-              <Piso size={64} mood="happy" />
-              <Text style={styles.emptyTitle}>No bills yet</Text>
-            </View>
-          ) : null}
-        </View>
+        {group("Monthly bills", monthly)}
+        {group("Daily costs", daily)}
 
-        <Text style={styles.hint}>Each change is saved as you make it. Save changes re-runs the analysis and returns to Home.</Text>
+        {bills.length === 0 && !loading ? (
+          <View style={styles.empty}>
+            <Piso size={64} mood="happy" />
+            <Text style={styles.emptyTitle}>Add your first biller</Text>
+          </View>
+        ) : null}
+
+        {bills.length > 0 ? <Text style={styles.hint}>Tap a bill to edit or delete it.</Text> : null}
       </ScrollView>
 
       <BottomAction>
@@ -165,18 +160,17 @@ export default function EditBillsScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   errorText: { color: C.red, fontSize: 12 },
-  action: { flex: 1, backgroundColor: C.primaryLt, borderRadius: 24, paddingVertical: 18, alignItems: "center", gap: 10 },
-  actionIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: "#FFF", alignItems: "center", justifyContent: "center" },
-  actionLabel: { fontSize: 14, fontWeight: "700", color: C.primary },
-  card: { backgroundColor: C.surface, borderRadius: 22, padding: 12, flexDirection: "row", alignItems: "center", gap: 10 },
-  iconWrap: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.primaryLt, alignItems: "center", justifyContent: "center" },
-  name: { fontSize: 14, fontWeight: "600", color: C.text },
+  pill: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: C.surface, borderRadius: 99, paddingVertical: 12, borderWidth: 1, borderColor: "#D3E1FA" },
+  pillLabel: { fontSize: 14, fontWeight: "700", color: C.primary },
+  groupTitle: { fontSize: 13, fontWeight: "600", color: C.sub, marginLeft: 4 },
+  group: { backgroundColor: C.surface, borderRadius: 22, paddingHorizontal: 12 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
+  rowDivider: { borderBottomWidth: 1, borderBottomColor: "#E6EEFB" },
+  iconWrap: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.primaryLt, alignItems: "center", justifyContent: "center" },
+  name: { fontSize: 15, fontWeight: "600", color: C.text },
   sub: { fontSize: 12, color: C.muted, marginTop: 2 },
-  amount: { fontSize: 13, fontWeight: "700", color: C.sub, marginTop: 3 },
-  badgeRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 },
-  badge: { borderRadius: 99, paddingHorizontal: 8, paddingVertical: 2 },
-  badgeText: { fontSize: 10, fontWeight: "600" },
-  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.primaryLt, alignItems: "center", justifyContent: "center" },
+  amount: { fontSize: 14, fontWeight: "700", color: C.text },
+  priority: { fontSize: 11, fontWeight: "600", marginTop: 2 },
   empty: { alignItems: "center", paddingVertical: 32, gap: 8 },
   emptyTitle: { fontSize: 14, fontWeight: "600", color: C.sub },
   hint: { fontSize: 12, color: C.muted, textAlign: "center", lineHeight: 18 },
