@@ -1,7 +1,8 @@
 export type BillStatus = "overdue" | "due-soon" | "upcoming" | "paid";
 export type BillCategory =
   | "electricity" | "water" | "internet" | "rent"
-  | "insurance" | "loan" | "phone" | "other";
+  | "insurance" | "loan" | "phone" | "other"
+  | "creditcard" | "health" | "school" | "transport";
 
 export interface Bill {
   id: string;
@@ -41,14 +42,18 @@ export const STATUS_CONFIG: Record<BillStatus, StatusStyle> = {
 };
 
 export const CATEGORIES: { key: BillCategory; label: string }[] = [
-  { key: "electricity", label: "Electric" },
+  { key: "electricity", label: "Electricity" },
   { key: "water", label: "Water" },
-  { key: "internet", label: "Internet" },
-  { key: "rent", label: "Rent" },
+  { key: "rent", label: "Real Estate" },
+  { key: "loan", label: "Loans" },
+  { key: "creditcard", label: "Credit Cards" },
+  { key: "internet", label: "Cable/Internet" },
+  { key: "phone", label: "Telecoms" },
   { key: "insurance", label: "Insurance" },
-  { key: "loan", label: "Loan" },
-  { key: "phone", label: "Phone" },
-  { key: "other", label: "Other" },
+  { key: "health", label: "Healthcare" },
+  { key: "school", label: "Schools" },
+  { key: "transport", label: "Transportation" },
+  { key: "other", label: "Others" },
 ];
 
 export const BUDGET_DATA = [

@@ -24,7 +24,7 @@ const money = (v: string) => v.replace(/[^0-9.]/g, "");
 
 export default function SetupRangesScreen({ navigation, route }: Props) {
   const edit = route.name === "EditRanges";
-  const { draft, patch, updateBill, reset } = useSetup();
+  const { draft, patch, reset } = useSetup();
   const { setUser } = useSession();
   const { loading: loadingDraft, error: loadError, reload } = useLoadDraft(edit);
   const [loading, setLoading] = useState(false);
@@ -38,15 +38,7 @@ export default function SetupRangesScreen({ navigation, route }: Props) {
   const submit = async () => {
     if (loading) return;
 
-    // In setup the estimated cost is entered when each bill is enrolled; only Edit budget ranges asks again.
-    for (const b of edit ? draft.bills : []) {
-      const lo = Number(b.min);
-      const hi = Number(b.max);
-      if (!b.min || !b.max || !Number.isFinite(lo) || !Number.isFinite(hi) || lo <= 0 || hi <= 0) {
-        return fail(`Enter a minimum and maximum amount for ${b.name}.`);
-      }
-      if (lo > hi) return fail(`${b.name}: the minimum can't be higher than the maximum.`);
-    }
+    // A bill's estimated cost is entered and edited in its own form (My billers), not here.
     if (draft.dailyFood === "" || !Number.isFinite(Number(draft.dailyFood))) return fail("Enter your daily food expenses.");
     if (draft.dailyTransport === "" || !Number.isFinite(Number(draft.dailyTransport))) return fail("Enter your daily transportation cost.");
 
@@ -75,8 +67,8 @@ export default function SetupRangesScreen({ navigation, route }: Props) {
   return (
     <SetupLayout
       step={edit ? undefined : 4}
-      title={edit ? "Edit budget ranges" : "What do you spend each day?"}
-      subtitle={edit ? "Set a minimum and maximum you expect to pay for each bill." : "Food and transport are daily costs, so they are separate from your bills."}
+      title={edit ? "Daily costs" : "What do you spend each day?"}
+      subtitle={edit ? "What you spend each day on food and transport. To change a bill's amount, go to My billers." : "Food and transport are daily costs, so they are separate from your bills."}
       onBack={() => navigation.goBack()}
       onNext={submit}
       nextLabel={edit ? (loading ? "Saving…" : "Save changes") : loading ? "Submitting…" : "Submit setup"}
@@ -95,19 +87,6 @@ export default function SetupRangesScreen({ navigation, route }: Props) {
         </Text>
       </View>
 
-      {(edit ? draft.bills : []).map((b) => (
-        <View key={b.id} style={[styles.billCard, sh.sm]}>
-          <Text style={styles.billName}>{b.name}</Text>
-          <View style={{ flexDirection: "row", gap: 12 }}>
-            <View style={{ flex: 1 }}>
-              <Field label="Min (₱)" value={b.min} onChange={(v) => updateBill(b.id, { min: money(v) })} placeholder="0" keyboardType="numeric" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Field label="Max (₱)" value={b.max} onChange={(v) => updateBill(b.id, { max: money(v) })} placeholder="0" keyboardType="numeric" />
-            </View>
-          </View>
-        </View>
-      ))}
 
       <View style={[styles.billCard, sh.sm]}>
         <Text style={styles.billName}>Daily costs</Text>

@@ -59,7 +59,7 @@ export function toDraft(s: CurrentSetup): SetupDraft {
         id: `b${b.budget_allocation_id}`,
         allocationId: b.budget_allocation_id,
         name: b.item_desc ?? "Bill",
-        category: b.category_desc ?? "Other",
+        category: b.category_desc ?? "Others",
         dueDay: b.due_day ?? 1,
         graceDays: b.grace_period_days ?? 0,
         hasPenalty: !!b.penalty_classification,
@@ -101,11 +101,10 @@ export const saveIncomeEdit = (d: SetupDraft) =>
     })),
   });
 
+// Only the daily costs are saved here; bill amounts are edited one bill at a time in My billers.
 export const saveRangesEdit = (d: SetupDraft) =>
   api.put("/api/setup/ranges/", {
-    bills: d.bills
-      .filter((b) => b.allocationId != null)
-      .map((b) => ({ allocation_id: b.allocationId, min_amount: Number(b.min), max_amount: Number(b.max) })),
+    bills: [],
     daily_food: Number(d.dailyFood),
     daily_transport: Number(d.dailyTransport),
   });

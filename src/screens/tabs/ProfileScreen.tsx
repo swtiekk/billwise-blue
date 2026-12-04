@@ -3,7 +3,7 @@ import { View, Pressable, ScrollView, Alert, StyleSheet } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { ChevronRight, LogOut, RefreshCw, Users, Wallet, FileText, BarChart3, Info, Lock, Bell } from "lucide-react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { C, sh } from "../../theme";
+import { C, sh, fmt } from "../../theme";
 import { Text } from "../../ui/Text";
 import { TabBar } from "../../components/TabBar";
 import { FocusedStatusBar } from "../../components/FocusedStatusBar";
@@ -158,7 +158,16 @@ export default function ProfileScreen({ navigation }: Props) {
             onPress={() => navigation.navigate("EditBills")}
           />
           <View style={styles.divider} />
-          <NavRow Icon={BarChart3} label="Daily costs and ranges" sub="Food, transport, and bill ranges" onPress={() => navigation.navigate("EditRanges")} />
+          <NavRow
+            Icon={BarChart3}
+            label="Daily costs"
+            sub={
+              household
+                ? `Food ${fmt(Number(household.daily_food_expense_min))} · Transport ${fmt(Number(household.daily_transport_expense_min))} a day`
+                : "Food and transport each day"
+            }
+            onPress={() => navigation.navigate("EditRanges")}
+          />
         </View>
 
         <Text style={styles.groupTitle}>Reminders</Text>

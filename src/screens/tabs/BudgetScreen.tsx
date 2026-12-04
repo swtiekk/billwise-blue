@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import { View, Pressable, ScrollView, RefreshControl, StyleSheet } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { C, sh } from "../../theme";
+import { C, sh, fmt } from "../../theme";
 import { Text } from "../../ui/Text";
 import { TabBar } from "../../components/TabBar";
 import { PriorityBillRow } from "../../components/PriorityBillRow";
@@ -60,6 +60,20 @@ export default function BudgetScreen({ navigation }: Props) {
   const paidList = visible.filter((b) => b.status === "paid");
 
   const stillToPay = sumBills(unpaid);
+
+  // Income minus this period's bills, from the same numbers as the risk card on Home (whose "Left after bills"
+  // opens this tab). Income and bills are ranges; the left-over range is lowest-income/highest-bills to the reverse.
+  const money = risk
+    ? (() => {
+        const incMax = Number(risk.combined_income);
+        const billsMax = Number(risk.total_bill_allocations);
+        const leftMin = Number(risk.remaining_budget_min);
+        const leftMax = Number(risk.remaining_budget_max);
+        return { incMin: leftMin + billsMax, incMax, billsMin: incMax - leftMax, billsMax, leftMin, leftMax };
+      })()
+    : null;
+  const peso = (n: number) => (n < 0 ? `-${fmt(-n)}` : fmt(n));
+  const range = (lo: number, hi: number) => (Math.abs(hi - lo) < 0.5 ? peso(lo) : `${peso(lo)} – ${peso(hi)}`);
 
   // stacked bar: how the money still to pay splits across High / Medium / Low
   const split = GROUPS.map((g) => {
@@ -150,6 +164,26 @@ export default function BudgetScreen({ navigation }: Props) {
               </View>
             </>
           ) : null}
+
+          {period === "until" && money ? (
+            <View style={styles.math}>
+              <View style={styles.mathRow}>
+                <Text style={styles.mathLabel}>Combined income</Text>
+                <Text style={styles.mathValue}>{range(money.incMin, money.incMax)}</Text>
+              </View>
+              <View style={styles.mathRow}>
+                <Text style={styles.mathLabel}>Bills to pay</Text>
+                <Text style={styles.mathValue}>− {range(money.billsMin, money.billsMax)}</Text>
+              </View>
+              <View style={[styles.mathRow, styles.mathTotal]}>
+                <Text style={[styles.mathLabel, { color: C.text, fontWeight: "700" }]}>Left after bills</Text>
+                <Text style={[styles.mathValue, { fontWeight: "800", color: money.leftMin < 0 ? C.red : C.text }]}>
+                  {range(money.leftMin, money.leftMax)}
+                </Text>
+              </View>
+              <Text style={styles.mathNote}>Your risk level uses the lower amount, to stay on the safe side.</Text>
+            </View>
+          ) : null}
         </View>
         )}
 
@@ -236,6 +270,12 @@ export default function BudgetScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  math: { marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: "#E6EEFB", gap: 8 },
+  mathRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12 },
+  mathTotal: { paddingTop: 8, borderTopWidth: 1, borderTopColor: "#E6EEFB" },
+  mathLabel: { fontSize: 13, color: C.sub },
+  mathValue: { fontSize: 14, fontWeight: "600", color: C.text, flexShrink: 1, textAlign: "right" },
+  mathNote: { fontSize: 11, color: C.muted, marginTop: 2 },
   scroll: { paddingHorizontal: 16, paddingTop: SAFE_TOP, paddingBottom: 14, gap: 14 },
   top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   title: { fontSize: 28, fontWeight: "800", color: C.text },

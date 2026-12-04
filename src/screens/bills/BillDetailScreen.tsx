@@ -117,7 +117,7 @@ export default function BillDetailScreen({ navigation, route }: Props) {
       edit: {
         id: bill.id,
         name: bill.name,
-        category: BILL_CATEGORIES.includes(bill.categoryDesc) ? bill.categoryDesc : "Other",
+        category: BILL_CATEGORIES.includes(bill.categoryDesc) ? bill.categoryDesc : "Others",
         dueDay: bill.dueDay ?? (bill.dueDate ? Number(bill.dueDate.slice(8, 10)) : 1),
         graceDays: bill.graceDays,
         hasPenalty: bill.hasPenalty,

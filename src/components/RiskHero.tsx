@@ -1,6 +1,7 @@
 import React from "react";
 import { Animated, View, StyleSheet } from "react-native";
-import { useAnimatedColor } from "./Motion";
+import { PressableScale, useAnimatedColor } from "./Motion";
+import { ChevronRight } from "lucide-react-native";
 import { C, fmt } from "../theme";
 import { Text } from "../ui/Text";
 import { STATUS } from "../utils/statusStyle";
@@ -31,7 +32,7 @@ export function runway(risk: RiskAssessment): { total: number; covered: number }
 }
 
 /** The Home headline: one color, one sentence, one bar. The numbers behind it sit underneath. */
-export function RiskHero({ risk }: { risk: RiskAssessment | null }) {
+export function RiskHero({ risk, onPressLeft }: { risk: RiskAssessment | null; onPressLeft?: () => void }) {
   // When the level changes (e.g. Stable -> At risk), the card's colours fade over instead of jumping.
   const heroBg = useAnimatedColor(risk ? STATUS[risk.label].bg : C.primaryLt);
   const solidBg = useAnimatedColor(risk ? SOLID[risk.label] : C.primaryLt);
@@ -84,12 +85,16 @@ export function RiskHero({ risk }: { risk: RiskAssessment | null }) {
       </View>
 
       <View style={styles.stats}>
-        <View style={styles.stat}>
-          <Text style={styles.statLabel}>Left after bills</Text>
+        {/* Tapping opens the Bills tab, where income minus bills is shown in full. */}
+        <PressableScale onPress={onPressLeft} disabled={!onPressLeft} accessibilityRole="button" style={styles.stat}>
+          <View style={styles.statHead}>
+            <Text style={styles.statLabel}>Left after bills</Text>
+            {onPressLeft ? <ChevronRight size={14} color={C.muted} strokeWidth={2.2} /> : null}
+          </View>
           <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
             {Math.abs(remMax - remMin) > 0.5 ? `${money(remMin)} – ${money(remMax)}` : money(remMin)}
           </Text>
-        </View>
+        </PressableScale>
         <View style={styles.stat}>
           <Text style={styles.statLabel}>Available per day</Text>
           <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
@@ -113,6 +118,7 @@ const styles = StyleSheet.create({
   fill: { height: 10, borderRadius: 99 },
   stats: { flexDirection: "row", gap: 10, marginTop: 14 },
   stat: { flex: 1, backgroundColor: "#FFFFFFBF", borderRadius: 16, padding: 10 },
+  statHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   statLabel: { fontSize: 11, color: C.muted },
   statValue: { fontSize: 15, fontWeight: "700", color: C.text, marginTop: 2 },
 });

@@ -15,25 +15,35 @@ import { daysUntil } from "../utils/dates";
 /** Icon key used by <CategoryIcon>. */
 export function categoryFromText(text?: string | null): BillCategory {
   const t = (text ?? "").toLowerCase();
-  if (/electric|cepalco/.test(t)) return "electricity";
+  // Order matters: more specific groups first (e.g. "BDO Credit Card" before loans, "PhilHealth" before healthcare,
+  // "School Service" before schools).
+  if (/electric|cepalco|meralco|moresco|veco|davao light/.test(t)) return "electricity";
   if (/water|water district/.test(t)) return "water";
-  if (/internet|wifi|wi-fi|broadband|fiber|converge/.test(t)) return "internet";
-  if (/\brent\b|lease/.test(t)) return "rent";
-  if (/insur|philhealth/.test(t)) return "insurance";
-  if (/loan|sss|gsis|pag-?ibig|bdo/.test(t)) return "loan";
-  if (/phone|mobile|postpaid|prepaid|globe|smart/.test(t)) return "phone";
+  if (/credit card|metrobank card|bankard|\bciti\b/.test(t)) return "creditcard";
+  if (/insur|philhealth|sun life|pru life|manulife|axa|bpi aia|singlife|fwd/.test(t)) return "insurance";
+  if (/health|hospital|medical|maxicare|medicard|intellicare|philcare|avega|polymedic/.test(t)) return "health";
+  if (/transport|school service|rfid|autosweep|easytrip|toll/.test(t)) return "transport";
+  if (/school|tuition|universit|college|education|ustp|liceo|ateneo/.test(t)) return "school";
+  if (/real estate|\brent|rental|\blease\b|\bhoa\b|condo|homes\b|\bland\b|landmasters|property|amortization|pueblo|johndorf|italpinas|abci|camella|megaworld|smdc/.test(t)) return "rent";
+  if (/loan|sss|gsis|pag-?ibig|bdo|billease|\btala\b|home credit|gloan|ggives|maya credit/.test(t)) return "loan";
+  if (/internet|cable|wifi|wi-fi|broadband|fiber|converge|pldt|parasat|starlink|cignal|netflix|spotify|disney|youtube|subscription|streaming/.test(t)) return "internet";
+  if (/phone|mobile|postpaid|prepaid|telecom|globe|smart|dito/.test(t)) return "phone";
   return "other";
 }
 
 const LABEL_BY_KEY: Record<BillCategory, string> = {
   electricity: "Electricity",
   water: "Water",
-  internet: "Internet",
-  rent: "Rent",
+  internet: "Cable/Internet",
+  rent: "Real Estate",
   insurance: "Insurance",
-  loan: "Loan",
-  phone: "Phone",
-  other: "Other",
+  loan: "Loans",
+  phone: "Telecoms",
+  other: "Others",
+  creditcard: "Credit Cards",
+  health: "Healthcare",
+  school: "Schools",
+  transport: "Transportation",
 };
 
 /** Dropdown label (one of BILL_CATEGORIES) guessed from free text such as a merchant name. */
@@ -86,7 +96,7 @@ function deriveStatus(b: ApiBill): BillStatus {
 
 export function mapBill(b: ApiBill): BudgetBill {
   const [lo, hi] = parseRange(b.budget_amount_range);
-  const categoryDesc = b.category_desc ?? "Other";
+  const categoryDesc = b.category_desc ?? "Others";
   return {
     id: String(b.budget_allocation_id),
     name: b.item_desc ?? "Bill",

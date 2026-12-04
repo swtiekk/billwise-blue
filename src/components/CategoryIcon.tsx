@@ -1,5 +1,5 @@
 import React from "react";
-import { Zap, Droplets, Wifi, Home, ShieldCheck, Landmark, Smartphone, FileText } from "lucide-react-native";
+import { Zap, Droplets, Wifi, Building2, ShieldCheck, Landmark, Smartphone, FileText, CreditCard, Stethoscope, GraduationCap, Bus } from "lucide-react-native";
 import { C } from "../theme";
 import type { BillCategory } from "../data";
 
@@ -7,12 +7,16 @@ import type { BillCategory } from "../data";
 const ICONS: Record<BillCategory, any> = {
   electricity: Zap,
   water: Droplets,
-  internet: Wifi,
-  rent: Home,
+  internet: Wifi, // Cable/Internet
+  rent: Building2, // Real Estate
   insurance: ShieldCheck,
-  loan: Landmark,
-  phone: Smartphone,
-  other: FileText,
+  loan: Landmark, // Loans
+  phone: Smartphone, // Telecoms
+  other: FileText, // Others
+  creditcard: CreditCard,
+  health: Stethoscope, // Healthcare
+  school: GraduationCap, // Schools
+  transport: Bus, // Transportation
 };
 
 export function CategoryIcon({

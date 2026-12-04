@@ -82,12 +82,18 @@ export function bandForRange(range: string | null | undefined): IncomeBand | und
 // (electric / water / rent / loan / internet / subscription / shopping / entertainment).
 // There is no Groceries or Gas category: food and transport are daily costs collected in setup
 // ("What do you spend each day?"), so they are not bills. A one-off purchase with no due date goes in Other.
+// GCash-style categories. Each one belongs to a rule group in the backend (classify_bill):
+//   Essential:     Electricity, Water, Real Estate, Loans, Credit Cards
+//   Important:     Cable/Internet (incl. streaming), Telecoms, Insurance, Healthcare, Schools, Transportation
+//   Discretionary: Others (shopping, entertainment and anything else)
+// Bills saved under the old names (Rent, Loan, Internet, Subscription, Phone, Other ...) are renamed by the
+// backend migration 0022 and keep the same rule group.
 export const BILL_CATEGORIES = [
-  "Electricity", "Water", "Rent", "Loan", "Internet", "Subscription",
-  "Shopping", "Entertainment", "Insurance", "Phone", "Other",
+  "Electricity", "Water", "Real Estate", "Loans", "Credit Cards", "Cable/Internet",
+  "Telecoms", "Insurance", "Healthcare", "Schools", "Transportation", "Others",
 ];
 
 /** Common government and housing loans in the Philippines, offered under Loan even if the server list lacks them. */
 export const COMMON_LOAN_BILLERS = ["SSS Loan", "Pag-IBIG Loan", "GSIS Loan", "Pag-IBIG Housing Loan"];
 
-export const QUICK_ADD_CATEGORIES = ["Electricity", "Water", "Internet", "Rent", "Loan", "Phone"];
+export const QUICK_ADD_CATEGORIES = ["Electricity", "Water", "Cable/Internet", "Real Estate", "Loans", "Telecoms"];

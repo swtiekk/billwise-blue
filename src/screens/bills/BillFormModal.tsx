@@ -45,7 +45,7 @@ export default function BillFormModal({ navigation, route }: Props) {
   // With a biller: `name` is the biller's name and `nickname` is optional. Without one: `name` is typed in.
   const [name, setName] = useState(hasBiller ? "" : editing?.name ?? initial?.name ?? "");
   const [nickname, setNickname] = useState("");
-  const [category, setCategory] = useState(editing?.category ?? initial?.category ?? "Other");
+  const [category, setCategory] = useState(editing?.category ?? initial?.category ?? "Others");
   const [isDaily, setIsDaily] = useState(editing?.isDaily ?? false);
   const [reminder, setReminder] = useState<number | null>(editing ? editing.reminderDay ?? editing.dueDay : null);
   const minInit = editing && editing.min > 0 ? (editing.isDaily ? perDay(editing.min) : String(editing.min)) : "";

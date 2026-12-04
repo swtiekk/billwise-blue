@@ -43,7 +43,7 @@ export default function AddBillerScreen({ navigation, route }: Props) {
   const allBillers: Biller[] = [
     ...billers,
     ...COMMON_LOAN_BILLERS.filter((n) => !billers.some((b) => b.name.toLowerCase() === n.toLowerCase())).map(
-      (name, i): Biller => ({ biller_id: -(i + 1), name, category: "Loan", city: "", grace_period_days: 0, has_penalty: true, rules_verified: false })
+      (name, i): Biller => ({ biller_id: -(i + 1), name, category: "Loans", city: "", grace_period_days: 0, has_penalty: true, rules_verified: false })
     ),
   ];
 
@@ -107,7 +107,7 @@ export default function AddBillerScreen({ navigation, route }: Props) {
               ))}
             </View>
             <Text style={styles.hint}>
-              Food and transport are daily costs, so they are not billers. For a purchase with no due date, choose Other.
+              Food and transport are daily costs, so they are not billers. Monthly transport bills (school service, toll RFID) go under Transportation. For shopping, entertainment or anything else, choose Others.
             </Text>
           </>
         ) : (
@@ -128,7 +128,7 @@ export default function AddBillerScreen({ navigation, route }: Props) {
             {searching && results.length === 0 && !loading ? <Text style={styles.empty}>No biller named "{query.trim()}".</Text> : null}
 
             <Pressable
-              onPress={() => (searching ? other("Other", query.trim()) : other(category as string))}
+              onPress={() => (searching ? other("Others", query.trim()) : other(category as string))}
               style={({ pressed }) => [styles.row, sh.sm, pressed && { opacity: 0.85 }]}
             >
               <View style={styles.tileIcon}>
@@ -136,7 +136,7 @@ export default function AddBillerScreen({ navigation, route }: Props) {
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.rowName} numberOfLines={1}>
-                  {searching ? `Add "${query.trim()}" yourself` : `Other ${category} bill`}
+                  {searching ? `Add "${query.trim()}" yourself` : category === "Others" ? "Add your own bill" : `Other ${category} bill`}
                 </Text>
                 <Text style={styles.rowSub}>Not on the list? Enter it yourself.</Text>
               </View>

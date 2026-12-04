@@ -43,7 +43,7 @@ export default function ScanBillScreen({ navigation, route }: Props) {
 
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
-  const [category, setCategory] = useState("Other");
+  const [category, setCategory] = useState("Others");
   const [amount, setAmount] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [billerId, setBillerId] = useState<number | null>(null);

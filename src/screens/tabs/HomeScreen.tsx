@@ -95,7 +95,7 @@ export default function HomeScreen({ navigation }: Props) {
           </Pressable>
         </View>
 
-        <RiskHero risk={risk} />
+        <RiskHero risk={risk} onPressLeft={() => goTab("budget")} />
 
         {error || riskError ? <Text style={styles.errorText}>{error ?? riskError}</Text> : null}
 
