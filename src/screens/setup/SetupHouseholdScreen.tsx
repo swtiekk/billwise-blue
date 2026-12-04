@@ -2,9 +2,10 @@ import React, { useEffect, useState } from "react";
 import { View, Pressable, StyleSheet } from "react-native";
 import { Plus, Trash2, Users, ChevronRight } from "lucide-react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { C, sh } from "../../theme";
+import { C } from "../../theme";
 import { Text } from "../../ui/Text";
-import { Field, Sel, Btn, FL } from "../../components/Atoms";
+import { Field, Btn } from "../../components/Atoms";
+import { Group, GroupRow, Note, PickerRow, PillButton, RowBadge, SectionLabel } from "../../components/Grouped";
 import { Sheet } from "../../components/Sheet";
 import { SetupLayout } from "../../components/SetupLayout";
 import { ScreenLoading } from "../../components/ScreenLoading";
@@ -99,91 +100,95 @@ export default function SetupHouseholdScreen({ navigation, route }: Props) {
     return <ScreenLoading error={loadError} onRetry={reload} onBack={() => navigation.goBack()} />;
   }
 
+  const members = `${householdSize} member${householdSize === 1 ? "" : "s"}${draft.housing ? ` · ${draft.housing}` : ""}`;
+
   return (
     <SetupLayout
       step={edit ? undefined : 1}
-      title={edit ? "Edit household" : "Who's in your household?"}
-      subtitle={edit ? "Update your family details and earners." : "Tell us about your family so we can plan your budget."}
+      title={edit ? "Household" : "Who's in your household?"}
+      subtitle={edit ? members : "Tell us about your family so we can plan your budget."}
       onBack={edit ? () => navigation.goBack() : undefined}
       onNext={next}
       nextLabel={edit ? (saving ? "Saving…" : "Save changes") : "Next"}
       error={error}
     >
-      <FL>Earners</FL>
-      <Text style={styles.help}>People who bring in income. You are added automatically.</Text>
-      <View style={{ gap: 10, marginBottom: 12 }}>
+      {/* earners */}
+      <SectionLabel>Earners</SectionLabel>
+      <Group>
         {draft.earners.map((e, i) => (
-          <View key={e.id} style={[styles.earnerRow, sh.sm]}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
-                {(e.firstName[0] ?? "").toUpperCase()}
-                {(e.lastName[0] ?? "").toUpperCase()}
-              </Text>
-            </View>
-            <Text style={styles.earnerName} numberOfLines={1}>
-              {e.firstName} {e.lastName}
-            </Text>
-            {i === 0 ? (
-              <Text style={styles.youTag}>You</Text>
-            ) : (
-              <Pressable onPress={() => askRemove(e.id, e.serverId, `${e.firstName} ${e.lastName}`)} hitSlop={8}>
-                <Trash2 size={18} color={C.muted} strokeWidth={1.8} />
-              </Pressable>
-            )}
-          </View>
+          <GroupRow
+            key={e.id}
+            last={i === draft.earners.length - 1}
+            left={
+              <RowBadge>
+                <Text style={styles.initials}>
+                  {(e.firstName[0] ?? "").toUpperCase()}
+                  {(e.lastName[0] ?? "").toUpperCase()}
+                </Text>
+              </RowBadge>
+            }
+            title={`${e.firstName} ${e.lastName}`}
+            right={
+              i === 0 ? (
+                <Text style={styles.youTag}>You</Text>
+              ) : (
+                <Pressable
+                  onPress={() => askRemove(e.id, e.serverId, `${e.firstName} ${e.lastName}`)}
+                  hitSlop={10}
+                  accessibilityLabel={`Remove ${e.firstName}`}
+                >
+                  <Trash2 size={18} color={C.muted} strokeWidth={1.8} />
+                </Pressable>
+              )
+            }
+          />
         ))}
-        {draft.earners.length === 0 ? (
-          <View style={styles.empty}>
-            <Users size={22} color="#9DB0D6" strokeWidth={1.6} />
-            <Text style={styles.emptyText}>No earners yet</Text>
-          </View>
-        ) : null}
-      </View>
+        {draft.earners.length === 0 ? <GroupRow last title="No earners yet" sub="Add the people who bring in income." /> : null}
+      </Group>
+      <PillButton icon={<Plus size={18} color={C.primary} strokeWidth={2.4} />} label="Add earner" onPress={() => setModal(true)} />
+      <Note>
+        {edit ? "You are added automatically. New earners start with ₱0 income: set it in Income and paydays." : "You are added automatically. Add anyone else who brings in income."}
+      </Note>
 
-      <Pressable onPress={() => setModal(true)} style={({ pressed }) => [styles.addBtn, pressed && { opacity: 0.85 }]}>
-        <Plus size={18} color={C.primary} strokeWidth={2.5} />
-        <Text style={styles.addBtnText}>Add earner</Text>
-      </Pressable>
-      {edit ? <Text style={styles.note}>New earners start with ₱0 income. Set it in Edit income.</Text> : null}
+      {/* dependents */}
+      <SectionLabel>Dependents</SectionLabel>
+      {draft.dependents.length > 0 ? (
+        <Group>
+          {draft.dependents.map((d, i) => (
+            <GroupRow
+              key={d.id}
+              last={i === draft.dependents.length - 1}
+              left={
+                <RowBadge>
+                  <Users size={18} color={C.primary} strokeWidth={1.8} />
+                </RowBadge>
+              }
+              title={d.relationship}
+              right={
+                <Pressable onPress={() => removeDependent(d.id)} hitSlop={10} accessibilityLabel={`Remove ${d.relationship}`}>
+                  <Trash2 size={18} color={C.muted} strokeWidth={1.8} />
+                </Pressable>
+              }
+            />
+          ))}
+        </Group>
+      ) : null}
+      <PillButton icon={<Plus size={18} color={C.primary} strokeWidth={2.4} />} label="Add dependent" onPress={() => setDepModal(true)} />
+      <Note>Family members who rely on your income. Just pick their relationship to you.</Note>
 
-      <View style={{ height: 24 }} />
-      <FL>Dependents</FL>
-      <Text style={styles.help}>Family members who rely on your income. Just pick their relationship to you.</Text>
-      <View style={{ gap: 10, marginBottom: 12 }}>
-        {draft.dependents.map((d) => (
-          <View key={d.id} style={[styles.earnerRow, sh.sm]}>
-            <View style={styles.avatar}>
-              <Users size={18} color={C.primary} strokeWidth={1.8} />
-            </View>
-            <Text style={styles.earnerName} numberOfLines={1}>
-              {d.relationship}
-            </Text>
-            <Pressable onPress={() => removeDependent(d.id)} hitSlop={8}>
-              <Trash2 size={18} color={C.muted} strokeWidth={1.8} />
-            </Pressable>
-          </View>
-        ))}
-      </View>
-      <Pressable onPress={() => setDepModal(true)} style={({ pressed }) => [styles.addBtn, pressed && { opacity: 0.85 }]}>
-        <Plus size={18} color={C.primary} strokeWidth={2.5} />
-        <Text style={styles.addBtnText}>Add dependent</Text>
-      </Pressable>
-      <Text style={styles.size}>
-        Household size: {householdSize} ({draft.earners.length} earner{draft.earners.length === 1 ? "" : "s"} + {draft.dependents.length} dependent
-        {draft.dependents.length === 1 ? "" : "s"})
-      </Text>
-
-      <View style={{ marginTop: 20 }}>
-        <Sel
+      {/* housing */}
+      <SectionLabel>Housing</SectionLabel>
+      <Group>
+        <PickerRow
           label="Are you renting?"
-          value={draft.housing || "Select one"}
-          onChange={(v) => patch({ housing: v })}
+          value={draft.housing || null}
+          placeholder="Choose"
           options={HOUSING_TYPES}
+          onChange={(v) => patch({ housing: v })}
+          last
         />
-        <Text style={styles.help}>
-          Choose Not renting if you own the house or live in a relative's house. A housing loan is not rent: add it as a Loan bill instead.
-        </Text>
-      </View>
+      </Group>
+      <Note>Choose Not renting if you own the house or live in a relative's house. A housing loan is not rent: add it as a Loans bill.</Note>
 
       <Sheet visible={depModal} onClose={() => setDepModal(false)} title="Add dependent">
         <Text style={styles.help}>Who is this to you? They are counted under all your earners.</Text>
@@ -213,18 +218,9 @@ export default function SetupHouseholdScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  earnerRow: { backgroundColor: C.surface, borderRadius: 22, padding: 12, flexDirection: "row", alignItems: "center", gap: 12 },
-  avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.primaryLt, alignItems: "center", justifyContent: "center" },
-  avatarText: { fontSize: 13, fontWeight: "700", color: C.primary },
-  earnerName: { flex: 1, fontSize: 15, fontWeight: "600", color: C.text },
-  empty: { alignItems: "center", paddingVertical: 20, gap: 6, backgroundColor: "#E8F0FE", borderRadius: 22 },
-  emptyText: { fontSize: 13, color: C.muted },
-  addBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 50, borderRadius: 25, backgroundColor: C.primaryLt },
-  addBtnText: { fontSize: 14, fontWeight: "700", color: C.primary },
-  help: { fontSize: 12, color: C.muted, marginBottom: 10 },
+  initials: { fontSize: 13, fontWeight: "700", color: C.primary },
   youTag: { fontSize: 12, fontWeight: "700", color: C.primary },
-  size: { fontSize: 13, fontWeight: "600", color: C.text, marginTop: 4 },
-  note: { fontSize: 12, color: C.muted, marginTop: 10 },
+  help: { fontSize: 12, color: C.muted, marginBottom: 10 },
   relRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 52, borderRadius: 16, paddingHorizontal: 16, backgroundColor: C.primaryLt, marginBottom: 10 },
   relText: { fontSize: 15, fontWeight: "600", color: C.primary },
   modalError: { color: C.red, fontSize: 13, marginBottom: 10 },

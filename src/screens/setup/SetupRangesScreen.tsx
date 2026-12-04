@@ -1,10 +1,10 @@
 import React, { useState } from "react";
-import { View, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
+import { Bus, UtensilsCrossed } from "lucide-react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { C, fmt, sh } from "../../theme";
+import { C, fmt } from "../../theme";
 import { Text } from "../../ui/Text";
-import { Field } from "../../components/Atoms";
-import { Piso } from "../../components/Piso";
+import { AmountRow, Group, GroupRow, Note, RowBadge, SectionLabel } from "../../components/Grouped";
 import { SetupLayout } from "../../components/SetupLayout";
 import { ScreenLoading } from "../../components/ScreenLoading";
 import { useSetup, combinedIncome } from "../../context/SetupContext";
@@ -66,61 +66,60 @@ export default function SetupRangesScreen({ navigation, route }: Props) {
     return <ScreenLoading error={loadError} onRetry={reload} onBack={() => navigation.goBack()} />;
   }
 
+  const perDay = (Number(draft.dailyFood) || 0) + (Number(draft.dailyTransport) || 0);
+
   return (
     <SetupLayout
       step={edit ? undefined : 4}
       title={edit ? "Daily costs" : "What do you spend each day?"}
-      subtitle={edit ? "What you spend each day on food and transport. To change a bill's amount, go to My billers." : "Food and transport are daily costs, so they are separate from your bills."}
+      subtitle={edit ? `${fmt(perDay)} a day` : "Food and transport are daily costs, so they are separate from your bills."}
       onBack={() => navigation.goBack()}
       onNext={submit}
       nextLabel={edit ? (loading ? "Saving…" : "Save changes") : loading ? "Submitting…" : "Submit setup"}
       error={error}
     >
-      <View style={styles.topRow}>
-        <View style={styles.periodChip}>
-          <Text style={styles.periodText}>{firstPayday ? monthYear(firstPayday) : "Budget period"}</Text>
-        </View>
-      </View>
+      <SectionLabel>What you spend each day</SectionLabel>
+      <Group>
+        <AmountRow
+          left={
+            <RowBadge>
+              <UtensilsCrossed size={18} color={C.primary} strokeWidth={1.8} />
+            </RowBadge>
+          }
+          label="Food"
+          value={draft.dailyFood}
+          onChange={(v) => patch({ dailyFood: money(v) })}
+        />
+        <AmountRow
+          left={
+            <RowBadge>
+              <Bus size={18} color={C.primary} strokeWidth={1.8} />
+            </RowBadge>
+          }
+          label="Transport"
+          value={draft.dailyTransport}
+          onChange={(v) => patch({ dailyTransport: money(v) })}
+          last
+        />
+      </Group>
+      <Note>
+        Used to check whether your money lasts until payday. Everyday fare goes here; monthly transport bills (like a school
+        service) go in My billers, with the other bill amounts.
+      </Note>
 
-      <View style={styles.combined}>
-        <Text style={styles.combinedLabel}>Combined income</Text>
-        <Text style={styles.combinedValue} numberOfLines={1} adjustsFontSizeToFit>
-          {combined.max === 0 ? "—" : `${fmt(combined.min)} – ${fmt(combined.max)}`}
-        </Text>
-      </View>
-
-
-      <View style={[styles.billCard, sh.sm]}>
-        <Text style={styles.billName}>Daily costs</Text>
-        <View style={{ flexDirection: "row", gap: 12 }}>
-          <View style={{ flex: 1 }}>
-            <Field label="Food (₱ a day)" value={draft.dailyFood} onChange={(v) => patch({ dailyFood: money(v) })} placeholder="0" keyboardType="numeric" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Field label="Transport (₱ a day)" value={draft.dailyTransport} onChange={(v) => patch({ dailyTransport: money(v) })} placeholder="0" keyboardType="numeric" />
-          </View>
-        </View>
-      </View>
-
-      <View style={styles.note}>
-        <Piso size={36} mood="happy" />
-        <Text style={styles.noteText}>
-          I use these numbers to check whether your income covers your bills and daily needs until your next payday.
-        </Text>
-      </View>
+      <SectionLabel>{firstPayday ? `Budget period · ${monthYear(firstPayday)}` : "Budget period"}</SectionLabel>
+      <Group>
+        <GroupRow
+          last
+          title="Combined income"
+          sub="Per pay period, all earners"
+          right={<Text style={styles.combined}>{combined.max === 0 ? "—" : `${fmt(combined.min)} – ${fmt(combined.max)}`}</Text>}
+        />
+      </Group>
     </SetupLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  topRow: { flexDirection: "row", marginBottom: 14 },
-  periodChip: { backgroundColor: C.primaryLt, borderRadius: 99, paddingHorizontal: 14, paddingVertical: 5 },
-  periodText: { fontSize: 12, fontWeight: "600", color: C.primary },
-  combined: { backgroundColor: C.primary, borderRadius: 24, padding: 18, marginBottom: 14 },
-  combinedLabel: { fontSize: 12, color: "#D3E4FF" },
-  combinedValue: { fontSize: 24, fontWeight: "800", color: "#FFF", marginTop: 4 },
-  billCard: { backgroundColor: C.surface, borderRadius: 24, padding: 16, marginBottom: 12 },
-  billName: { fontSize: 15, fontWeight: "700", color: C.text, marginBottom: 12 },
-  note: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.primaryLt, borderRadius: 22, padding: 14, marginTop: 4 },
-  noteText: { flex: 1, fontSize: 13, color: C.sub, lineHeight: 19 },
+  combined: { fontSize: 15, fontWeight: "800", color: C.text },
 });

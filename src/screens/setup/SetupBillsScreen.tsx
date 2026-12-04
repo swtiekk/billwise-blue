@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { View, Pressable, StyleSheet } from "react-native";
-import { ScanLine, Plus, Trash2, FileText } from "lucide-react-native";
+import { ScanLine, Plus, Trash2 } from "lucide-react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { C, sh, fmt } from "../../theme";
+import { C, fmt } from "../../theme";
 import { Text } from "../../ui/Text";
-import { FL } from "../../components/Atoms";
+import { Group, GroupRow, Note, PillButton, RowBadge, SectionLabel } from "../../components/Grouped";
 import { CategoryIcon } from "../../components/CategoryIcon";
 import { SetupLayout } from "../../components/SetupLayout";
 import { useSetup } from "../../context/SetupContext";
@@ -31,74 +31,61 @@ export default function SetupBillsScreen({ navigation }: Props) {
     navigation.navigate("SetupRanges");
   };
 
+  const amount = (b: (typeof draft.bills)[number]) =>
+    (Number(b.min) === Number(b.max) ? fmt(Number(b.min)) : `${fmt(Number(b.min))} – ${fmt(Number(b.max))}`) +
+    (b.isDaily ? " a day" : "");
+  const when = (b: (typeof draft.bills)[number]) =>
+    `${b.category}${b.isDaily ? " · daily cost" : b.reminderDay ? ` · every ${dayLabel(b.reminderDay)}` : ""}`;
+
   return (
     <SetupLayout
       step={3}
       title="What bills do you pay?"
-      subtitle="Enroll each biller you pay, like Cepalco or your water district. Scan a bill or pick the biller."
+      subtitle="Scan a bill or pick the biller, like CEPALCO or COWD."
       onBack={() => navigation.goBack()}
       onNext={next}
       error={error}
     >
-      <View style={styles.actions}>
-        <Pressable onPress={() => navigation.navigate("ScanBill")} style={({ pressed }) => [styles.action, pressed && { opacity: 0.85 }]}>
-          <View style={styles.actionIcon}>
-            <ScanLine size={22} color={C.primary} strokeWidth={1.9} />
-          </View>
-          <Text style={styles.actionLabel}>Scan a bill</Text>
-        </Pressable>
-        <Pressable onPress={() => navigation.navigate("AddBiller")} style={({ pressed }) => [styles.action, pressed && { opacity: 0.85 }]}>
-          <View style={styles.actionIcon}>
-            <Plus size={22} color={C.primary} strokeWidth={1.9} />
-          </View>
-          <Text style={styles.actionLabel}>Add a biller</Text>
-        </Pressable>
+      <View style={{ flexDirection: "row", gap: 10 }}>
+        <View style={{ flex: 1 }}>
+          <PillButton icon={<ScanLine size={18} color={C.primary} strokeWidth={2} />} label="Scan a bill" onPress={() => navigation.navigate("ScanBill")} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <PillButton icon={<Plus size={18} color={C.primary} strokeWidth={2} />} label="Add a biller" onPress={() => navigation.navigate("AddBiller")} />
+        </View>
       </View>
 
-      <FL>{`Your bills (${draft.bills.length})`}</FL>
-      <View style={{ gap: 10, marginBottom: 12 }}>
-        {draft.bills.map((b) => (
-          <View key={b.id} style={[styles.billRow, sh.sm]}>
-            <View style={styles.billIcon}>
-              <CategoryIcon category={categoryFromText(b.category)} size={20} />
-            </View>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={styles.billName} numberOfLines={1}>{b.name}</Text>
-              <Text style={styles.billSub} numberOfLines={1}>
-                {b.category}
-                {b.isDaily ? ", daily cost" : b.reminderDay ? `, remind me on the ${dayLabel(b.reminderDay)}` : ""}
-              </Text>
-              <Text style={styles.billSub2} numberOfLines={1}>
-                {Number(b.min) === Number(b.max) ? fmt(Number(b.min)) : `${fmt(Number(b.min))} – ${fmt(Number(b.max))}`}
-                {b.isDaily ? " a day" : " a month"}
-              </Text>
-            </View>
-            <Pressable onPress={() => removeBill(b.id)} hitSlop={8}>
-              <Trash2 size={18} color={C.muted} strokeWidth={1.8} />
-            </Pressable>
-          </View>
+      <SectionLabel>{`Your bills (${draft.bills.length})`}</SectionLabel>
+      <Group>
+        {draft.bills.map((b, i) => (
+          <GroupRow
+            key={b.id}
+            last={i === draft.bills.length - 1}
+            left={
+              <RowBadge>
+                <CategoryIcon category={categoryFromText(`${b.category} ${b.name}`)} size={20} />
+              </RowBadge>
+            }
+            title={b.name}
+            sub={when(b)}
+            right={
+              <View style={styles.right}>
+                <Text style={styles.amount}>{amount(b)}</Text>
+                <Pressable onPress={() => removeBill(b.id)} hitSlop={10} accessibilityLabel={`Remove ${b.name}`}>
+                  <Trash2 size={18} color={C.muted} strokeWidth={1.8} />
+                </Pressable>
+              </View>
+            }
+          />
         ))}
-        {draft.bills.length === 0 ? (
-          <View style={styles.empty}>
-            <FileText size={24} color="#9DB0D6" strokeWidth={1.6} />
-            <Text style={styles.emptyText}>No bills yet</Text>
-          </View>
-        ) : null}
-      </View>
+        {draft.bills.length === 0 ? <GroupRow last title="No bills yet" sub="Add each bill you pay every month." /> : null}
+      </Group>
+      <Note>Food and everyday fare come next, as daily costs.</Note>
     </SetupLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  actions: { flexDirection: "row", gap: 12, marginBottom: 22 },
-  action: { flex: 1, backgroundColor: C.primaryLt, borderRadius: 24, paddingVertical: 18, alignItems: "center", gap: 10 },
-  actionIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: "#FFF", alignItems: "center", justifyContent: "center" },
-  actionLabel: { fontSize: 14, fontWeight: "700", color: C.primary },
-  billRow: { backgroundColor: C.surface, borderRadius: 22, padding: 12, flexDirection: "row", alignItems: "center", gap: 12 },
-  billIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.primaryLt, alignItems: "center", justifyContent: "center" },
-  billName: { fontSize: 15, fontWeight: "600", color: C.text },
-  billSub: { fontSize: 12, color: C.sub, marginTop: 2 },
-  billSub2: { fontSize: 12, color: C.muted, marginTop: 1 },
-  empty: { alignItems: "center", paddingVertical: 24, gap: 6, backgroundColor: "#E8F0FE", borderRadius: 22 },
-  emptyText: { fontSize: 13, color: C.muted },
+  right: { flexDirection: "row", alignItems: "center", gap: 12 },
+  amount: { fontSize: 14, fontWeight: "700", color: C.text },
 });
