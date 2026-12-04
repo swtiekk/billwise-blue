@@ -28,6 +28,36 @@ export function DateField({
     if (event.type === "set" && picked) onChange(toISO(picked));
   };
 
+  // In a browser there is no native date picker module, so use the browser's own date input.
+  if (Platform.OS === "web") {
+    return (
+      <View style={{ marginBottom: 16 }}>
+        <FL>{label}</FL>
+        <View style={styles.input}>
+          {React.createElement("input", {
+            type: "date",
+            value: value || "",
+            min: minimumDate ? toISO(minimumDate) : undefined,
+            "aria-label": label,
+            onChange: (e: { target: { value: string } }) => {
+              if (e.target.value) onChange(e.target.value);
+            },
+            style: {
+              flex: 1,
+              height: "100%",
+              border: "none",
+              outline: "none",
+              background: "transparent",
+              fontSize: 15,
+              fontFamily: "inherit",
+              color: value ? C.text : "#9DB0D6",
+            },
+          })}
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={{ marginBottom: 16 }}>
       <FL>{label}</FL>

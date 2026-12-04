@@ -14,7 +14,7 @@ import { useRisk } from "../../hooks/useRisk";
 import { useTabNav } from "../../navigation/useTabNav";
 import { rangeText, sumBills } from "../../utils/billInsights";
 import { amountLabel, type BudgetBill } from "../../api/bills";
-import { formatShort, monthYear, toISO } from "../../utils/dates";
+import { daysUntil, formatShort, monthYear, toISO } from "../../utils/dates";
 import type { RootStackParamList } from "../../navigation/routes";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Budget">;
@@ -47,9 +47,10 @@ export default function BudgetScreen({ navigation }: Props) {
   const monthly = useMemo(() => bills.filter((b) => !b.isDaily), [bills]);
   const daily = useMemo(() => bills.filter((b) => b.isDaily), [bills]);
 
-  // "Until payday" = due on or before the next payday; "Later" = after it. Daily costs only show under All.
+  // The current pay period runs up to, but not including, the next payday (same as the backend's risk Step 1):
+  // "Before payday" = due before it; "Later" = due on or after it. Daily costs only show under All.
   const inPeriod = (b: BudgetBill) =>
-    period === "all" || !payday || !b.dueDate ? true : period === "until" ? b.dueDate <= payday : b.dueDate > payday;
+    period === "all" || !payday || !b.dueDate ? true : period === "until" ? b.dueDate < payday : b.dueDate >= payday;
   const visible = monthly.filter(inPeriod);
   const unpaid = visible.filter((b) => b.status !== "paid" && !b.isDeferred);
   const movedList = visible.filter((b) => b.status !== "paid" && b.isDeferred);
@@ -65,13 +66,23 @@ export default function BudgetScreen({ navigation }: Props) {
 
   const periodISO = payday ?? bills.find((b) => b.dueDate)?.dueDate ?? toISO(new Date());
   const PERIODS: { key: Period; label: string }[] = [
-    { key: "until", label: payday ? `Until ${formatShort(payday)}` : "This period" },
+    { key: "until", label: payday ? `Before ${formatShort(payday)}` : "This period" },
     { key: "later", label: "Later" },
     { key: "all", label: "All" },
   ];
 
   const showDeferral = !!risk && risk.label !== "STABLE";
-  const deferrable = monthly.filter((b) => b.classification === "Deferrable" && b.status !== "paid" && !b.isDeferred).sort((a, b) => byDue(b, a)); // latest due first
+  // Only bills of the current pay period can be moved: not overdue (they can't be moved), and due before the next
+  // payday (a later bill already belongs to the next period, so moving it frees nothing now).
+  const deferrable = monthly
+    .filter(
+      (b) =>
+        b.classification === "Deferrable" &&
+        b.status !== "paid" &&
+        !b.isDeferred &&
+        (!b.dueDate || (daysUntil(b.dueDate) >= 0 && (!payday || b.dueDate < payday)))
+    )
+    .sort((a, b) => byDue(b, a)); // latest due first
   const freed = sumBills(deferrable);
 
   return (
