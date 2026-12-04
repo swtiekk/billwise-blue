@@ -103,6 +103,9 @@ export interface RiskAssessment {
   color_indicator: "GREEN" | "AMBER" | "RED";
   label: RiskLabel;
   next_payday: string | null;
+  // Step 4: unpaid bills already past their due date
+  overdue_bills?: { name: string; days_overdue: number; priority: string | null }[];
+  overdue_reason?: string | null;
 }
 
 export interface DeferrableBill {

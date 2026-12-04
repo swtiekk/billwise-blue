@@ -54,6 +54,9 @@ export function RiskHero({ risk }: { risk: RiskAssessment | null }) {
         : `Your money lasts all ${total} days.`
       : `Lasts about ${covered} of ${total} days.`;
 
+  // Overdue bills raise the status even when the cash lasts; say why instead of "you're okay".
+  const overdueReason = risk.overdue_reason ?? null;
+
   return (
     <View style={[styles.hero, { backgroundColor: s.bg }]}>
       <View style={styles.topRow}>
@@ -65,8 +68,8 @@ export function RiskHero({ risk }: { risk: RiskAssessment | null }) {
         </Text>
       </View>
 
-      <Text style={[styles.sentence, { color: s.fg }]}>{SENTENCE[label]}</Text>
-      <Text style={[styles.sub, { color: s.fg }]}>{sub}</Text>
+      <Text style={[styles.sentence, { color: s.fg }]}>{overdueReason ? "Pay your overdue bills first." : SENTENCE[label]}</Text>
+      <Text style={[styles.sub, { color: s.fg }]}>{overdueReason ?? sub}</Text>
 
       <View style={[styles.track, { backgroundColor: `${s.fg}2E` }]}>
         <View style={[styles.fill, { backgroundColor: solid, width: `${total === 0 ? 100 : Math.round((covered / total) * 100)}%` }]} />
