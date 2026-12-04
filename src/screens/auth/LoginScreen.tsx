@@ -16,6 +16,7 @@ import { useSetup } from "../../context/SetupContext";
 import { clearDataCache } from "../../hooks/dataCache";
 import { errorMessage } from "../../api/client";
 import type { RootStackParamList } from "../../navigation/routes";
+import { SAFE_TOP } from "../../layout";
 
 // Required for the web browser to close automatically
 WebBrowser.maybeCompleteAuthSession();
@@ -170,7 +171,7 @@ export default function LoginScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 72, paddingBottom: 120 },
+  scroll: { flexGrow: 1, paddingHorizontal: 24, paddingTop: SAFE_TOP + 16, paddingBottom: 120 },
   head: { marginBottom: 28 },
   title: { fontSize: 28, fontWeight: "800", color: C.text, marginTop: 14 },
   sub: { fontSize: 14, color: C.sub, marginTop: 6, lineHeight: 21 },

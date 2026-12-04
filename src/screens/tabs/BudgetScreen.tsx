@@ -16,6 +16,7 @@ import { rangeText, sumBills } from "../../utils/billInsights";
 import { amountLabel, type BudgetBill } from "../../api/bills";
 import { daysUntil, formatShort, monthYear, toISO } from "../../utils/dates";
 import type { RootStackParamList } from "../../navigation/routes";
+import { SAFE_TOP } from "../../layout";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Budget">;
 type Period = "until" | "later" | "all";
@@ -216,7 +217,7 @@ export default function BudgetScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 16, paddingTop: 56, paddingBottom: 14, gap: 14 },
+  scroll: { paddingHorizontal: 16, paddingTop: SAFE_TOP, paddingBottom: 14, gap: 14 },
   top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   title: { fontSize: 28, fontWeight: "800", color: C.text },
   monthChip: { backgroundColor: C.primaryLt, borderRadius: 99, paddingHorizontal: 12, paddingVertical: 4 },

@@ -10,6 +10,7 @@ import { useSession } from "../../context/SessionContext";
 import { useSetup } from "../../context/SetupContext";
 import { clearDataCache } from "../../hooks/dataCache";
 import type { RootStackParamList } from "../../navigation/routes";
+import { SAFE_TOP } from "../../layout";
 
 type Props = NativeStackScreenProps<RootStackParamList, "GoogleOtp">;
 
@@ -125,7 +126,7 @@ export default function GoogleOtpScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, paddingTop: 80 },
+  container: { flex: 1, padding: 24, paddingTop: SAFE_TOP + 24 },
   title: { fontSize: 28, fontWeight: "800", color: C.text },
   sub: { fontSize: 14, color: C.sub, marginTop: 8, marginBottom: 32 },
   input: { height: 60, backgroundColor: "#FFF", borderRadius: 16, paddingHorizontal: 20, fontSize: 24, letterSpacing: 8, textAlign: "center", marginBottom: 20 },

@@ -13,6 +13,7 @@ import { errorMessage } from "../api/client";
 import type { ApiNotification } from "../api/types";
 import { daysUntil } from "../utils/dates";
 import type { RootStackParamList } from "../navigation/routes";
+import { SAFE_TOP } from "../layout";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Notifications">;
 
@@ -184,7 +185,7 @@ export default function NotificationsScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  header: { paddingTop: 56, paddingHorizontal: 16, paddingBottom: 12, flexDirection: "row", alignItems: "center", gap: 12 },
+  header: { paddingTop: SAFE_TOP, paddingHorizontal: 16, paddingBottom: 12, flexDirection: "row", alignItems: "center", gap: 12 },
   backBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.surface, alignItems: "center", justifyContent: "center" },
   headerTitle: { fontSize: 24, fontWeight: "800", color: C.text },
   headerSub: { fontSize: 12, color: C.muted, marginTop: 1 },

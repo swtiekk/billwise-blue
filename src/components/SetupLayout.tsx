@@ -6,6 +6,7 @@ import { Btn } from "./Atoms";
 import { Piso, PisoMood } from "./Piso";
 import { BottomAction } from "./BottomAction";
 import { FocusedStatusBar } from "./FocusedStatusBar";
+import { SAFE_TOP } from "../layout";
 
 const TOTAL_STEPS = 4;
 
@@ -80,7 +81,7 @@ export function SetupLayout({
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 20, paddingTop: 56, paddingBottom: 24 },
+  scroll: { paddingHorizontal: 20, paddingTop: SAFE_TOP, paddingBottom: 24 },
   progress: { flexDirection: "row", gap: 6 },
   seg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: "#CFDFFA" },
   segOn: { backgroundColor: C.primary },

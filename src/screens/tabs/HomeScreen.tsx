@@ -18,6 +18,7 @@ import { useTabNav } from "../../navigation/useTabNav";
 import { scheduleBillReminders, clearReminders } from "../../notifications/reminders";
 import { getRemindersEnabled } from "../../notifications/settings";
 import type { RootStackParamList } from "../../navigation/routes";
+import { SAFE_TOP } from "../../layout";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
@@ -130,7 +131,7 @@ export default function HomeScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 16, paddingTop: 56, paddingBottom: 16, gap: 14 },
+  scroll: { paddingHorizontal: 16, paddingTop: SAFE_TOP, paddingBottom: 16, gap: 14 },
   top: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   hello: { flexDirection: "row", alignItems: "center", gap: 10 },
   helloText: { fontSize: 18, fontWeight: "700", color: C.text },

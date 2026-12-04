@@ -21,6 +21,7 @@ import { fetchBills } from "../../api/bills";
 import { Toggle } from "../../components/Atoms";
 import { formatShort } from "../../utils/dates";
 import type { RootStackParamList } from "../../navigation/routes";
+import { SAFE_TOP } from "../../layout";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Profile">;
 
@@ -184,7 +185,7 @@ export default function ProfileScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 16, paddingTop: 56, paddingBottom: 16, gap: 12 },
+  scroll: { paddingHorizontal: 16, paddingTop: SAFE_TOP, paddingBottom: 16, gap: 12 },
   who: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 6 },
   avatar: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
   avatarText: { color: "#FFF", fontSize: 22, fontWeight: "800" },

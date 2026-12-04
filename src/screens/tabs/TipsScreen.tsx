@@ -21,6 +21,7 @@ import { priorityReasons } from "../../utils/priorityReasons";
 import { STATUS } from "../../utils/statusStyle";
 import { daysUntil, formatShort } from "../../utils/dates";
 import type { RootStackParamList } from "../../navigation/routes";
+import { SAFE_TOP } from "../../layout";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Tips">;
 
@@ -280,7 +281,7 @@ export default function TipsScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 16, paddingTop: 56, paddingBottom: 16, gap: 14 },
+  scroll: { paddingHorizontal: 16, paddingTop: SAFE_TOP, paddingBottom: 16, gap: 14 },
   chat: { flexDirection: "row", alignItems: "flex-end", gap: 10 },
   bubble: { flex: 1, backgroundColor: C.surface, borderRadius: 22, borderBottomLeftRadius: 6, paddingHorizontal: 16, paddingVertical: 13 },
   bubbleText: { fontSize: 15, fontWeight: "600", color: C.text, lineHeight: 22 },

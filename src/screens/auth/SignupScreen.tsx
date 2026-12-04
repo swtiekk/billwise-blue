@@ -10,6 +10,7 @@ import { FocusedStatusBar } from "../../components/FocusedStatusBar";
 import { register } from "../../api/auth";
 import { errorMessage } from "../../api/client";
 import type { RootStackParamList } from "../../navigation/routes";
+import { SAFE_TOP } from "../../layout";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Signup">;
 
@@ -123,7 +124,7 @@ export default function SignupScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 56, paddingBottom: 120 },
+  scroll: { flexGrow: 1, paddingHorizontal: 24, paddingTop: SAFE_TOP, paddingBottom: 120 },
   back: { width: 42, height: 42, borderRadius: 21, backgroundColor: C.surface, alignItems: "center", justifyContent: "center", marginBottom: 18 },
   head: { marginBottom: 24 },
   title: { fontSize: 26, fontWeight: "800", color: C.text, marginTop: 12 },
