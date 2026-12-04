@@ -298,9 +298,13 @@ export default function ScanBillScreen({ navigation, route }: Props) {
                 <Row label="Bill name" value={name} />
                 <Row label="Category" value={category} />
                 <Row label="Amount" value={fmt(Number(amount) || 0)} />
-                <Row label="Due date" value={formatLong(dueDate)} />
-                <Row label="Reminder" value={reminderText(dueDate)} last />
+                <Row label="Due date" value={formatLong(dueDate)} last />
               </View>
+              {dueDate ? (
+                <Text style={{ fontSize: 12, color: C.muted, marginTop: 8, marginLeft: 4 }}>
+                  Reminds you {reminderText(dueDate).toLowerCase()}.
+                </Text>
+              ) : null}
             </>
           )}
 
