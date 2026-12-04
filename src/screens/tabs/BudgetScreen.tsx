@@ -91,6 +91,8 @@ export default function BudgetScreen({ navigation }: Props) {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <FocusedStatusBar style="dark" />
+      {/* only the content fades in when the tab opens; the bottom bar below stays still */}
+      <FadeIn style={{ flex: 1 }}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refreshAll} />}
@@ -226,6 +228,7 @@ export default function BudgetScreen({ navigation }: Props) {
           </View>
         ) : null}
       </ScrollView>
+      </FadeIn>
 
       <TabBar active="budget" onChange={goTab} />
     </View>

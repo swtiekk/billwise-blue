@@ -23,6 +23,7 @@ import { formatShort } from "../../utils/dates";
 import type { RootStackParamList } from "../../navigation/routes";
 import { SAFE_TOP } from "../../layout";
 import { SkeletonBlock } from "../../components/SkeletonCard";
+import { FadeIn } from "../../components/Motion";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Profile">;
 
@@ -109,6 +110,8 @@ export default function ProfileScreen({ navigation }: Props) {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <FocusedStatusBar style="dark" />
+      {/* only the content fades in when the tab opens; the bottom bar below stays still */}
+      <FadeIn style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={styles.scroll}>
         {/* who you are */}
         <View style={styles.who}>
@@ -183,6 +186,7 @@ export default function ProfileScreen({ navigation }: Props) {
 
         <Text style={styles.footer}>BillWise v1.0.0, made for Filipino families</Text>
       </ScrollView>
+      </FadeIn>
 
       <TabBar active="profile" onChange={goTab} />
     </View>

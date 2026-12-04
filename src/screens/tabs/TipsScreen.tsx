@@ -23,6 +23,7 @@ import { daysUntil, formatShort } from "../../utils/dates";
 import type { RootStackParamList } from "../../navigation/routes";
 import { SAFE_TOP } from "../../layout";
 import { SkeletonBlock, SkeletonCard } from "../../components/SkeletonCard";
+import { FadeIn } from "../../components/Motion";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Tips">;
 
@@ -128,6 +129,8 @@ export default function TipsScreen({ navigation }: Props) {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <FocusedStatusBar style="dark" />
+      {/* only the content fades in when the tab opens; the bottom bar below stays still */}
+      <FadeIn style={{ flex: 1 }}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={refreshAll} />}
@@ -284,6 +287,7 @@ export default function TipsScreen({ navigation }: Props) {
         <Btn onPress={() => navigation.navigate("Analysis")}>Re-run analysis</Btn>
         <Text style={styles.hint}>Re-ranks your bills and checks your budget again, then goes back to Home.</Text>
       </ScrollView>
+      </FadeIn>
 
       <TabBar active="tips" onChange={goTab} />
     </View>

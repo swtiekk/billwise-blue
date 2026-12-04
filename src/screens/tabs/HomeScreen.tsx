@@ -74,6 +74,8 @@ export default function HomeScreen({ navigation }: Props) {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <FocusedStatusBar style="dark" />
+      {/* only the content fades in when the tab opens; the bottom bar below stays still */}
+      <FadeIn style={{ flex: 1 }}>
       <ScrollView
         contentContainerStyle={styles.scroll}
         refreshControl={<RefreshControl refreshing={pulling} onRefresh={pull} />}
@@ -127,6 +129,7 @@ export default function HomeScreen({ navigation }: Props) {
           ) : null}
         </View>
       </ScrollView>
+      </FadeIn>
 
       <TabBar active="home" onChange={goTab} />
     </View>

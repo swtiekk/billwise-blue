@@ -32,6 +32,7 @@ import AboutScreen from "../screens/profile/AboutScreen";
 import PrivacyScreen from "../screens/profile/PrivacyScreen";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const TAB_ROUTES: string[] = ["Home", "Budget", "Tips", "Profile"];
 
 export default function RootNavigator() {
   return (
@@ -39,7 +40,12 @@ export default function RootNavigator() {
       initialRouteName="Splash"
       screenOptions={{ headerShown: false, animation: "slide_from_right" }}
       // Phones get native slide/fade transitions. A web browser doesn't run those, so there each screen fades in.
-      screenLayout={Platform.OS === "web" ? ({ children }) => <ScreenFade>{children}</ScreenFade> : undefined}
+      // The four tabs are left out: only their content fades (inside each tab screen), so the bottom bar stays still.
+      screenLayout={
+        Platform.OS === "web"
+          ? ({ route, children }) => (TAB_ROUTES.includes(route.name) ? children : <ScreenFade>{children}</ScreenFade>)
+          : undefined
+      }
     >
       {/* Entry + auth */}
       <Stack.Screen name="Splash" component={SplashScreen} options={{ animation: "fade" }} />
@@ -57,10 +63,10 @@ export default function RootNavigator() {
       <Stack.Screen name="Analysis" component={AnalysisScreen} options={{ animation: "fade", gestureEnabled: false }} />
 
       {/* Tabs */}
-      <Stack.Screen name="Home" component={HomeScreen} options={{ animation: "fade", animationDuration: 180, gestureEnabled: false }} />
-      <Stack.Screen name="Budget" component={BudgetScreen} options={{ animation: "fade", animationDuration: 180, gestureEnabled: false }} />
-      <Stack.Screen name="Tips" component={TipsScreen} options={{ animation: "fade", animationDuration: 180, gestureEnabled: false }} />
-      <Stack.Screen name="Profile" component={ProfileScreen} options={{ animation: "fade", animationDuration: 180, gestureEnabled: false }} />
+      <Stack.Screen name="Home" component={HomeScreen} options={{ animation: "none", gestureEnabled: false }} />
+      <Stack.Screen name="Budget" component={BudgetScreen} options={{ animation: "none", gestureEnabled: false }} />
+      <Stack.Screen name="Tips" component={TipsScreen} options={{ animation: "none", gestureEnabled: false }} />
+      <Stack.Screen name="Profile" component={ProfileScreen} options={{ animation: "none", gestureEnabled: false }} />
 
       {/* Profile > Edit Setup: the same setup screens, opened with saved data */}
       <Stack.Screen name="UpdateBills" component={UpdateBillsScreen} />
