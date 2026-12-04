@@ -13,7 +13,7 @@ import { Piso } from "../../components/Piso";
 import { ScreenHeader } from "../../components/ScreenHeader";
 import { BottomAction } from "../../components/BottomAction";
 import { FocusedStatusBar } from "../../components/FocusedStatusBar";
-import { BILL_CATEGORIES, END_OF_MONTH, dayLabel } from "../../constants/options";
+import { BILL_CATEGORIES } from "../../constants/options";
 import { guessCategoryLabel, scanBill } from "../../api/bills";
 import { errorMessage } from "../../api/client";
 import { createSetupBill, updateBillAmounts, previewPriority, type PriorityPreview } from "../../api/edit";
@@ -280,11 +280,6 @@ export default function ScanBillScreen({ navigation, route }: Props) {
               </View>
               <Field label="Amount (₱)" value={amount} onChange={setAmount} placeholder="0.00" keyboardType="numeric" />
               <DateField label="Due date" value={dueDate} onChange={setDueDate} />
-              {dueDate ? (
-                <Text style={{ fontSize: 12, color: C.muted, marginTop: -8, marginBottom: 16 }}>
-                  Reminds you {reminderText(dueDate).toLowerCase()}.
-                </Text>
-              ) : null}
             </>
           ) : (
             <>
@@ -300,11 +295,6 @@ export default function ScanBillScreen({ navigation, route }: Props) {
                 <Row label="Amount" value={fmt(Number(amount) || 0)} />
                 <Row label="Due date" value={formatLong(dueDate)} last />
               </View>
-              {dueDate ? (
-                <Text style={{ fontSize: 12, color: C.muted, marginTop: 8, marginLeft: 4 }}>
-                  Reminds you {reminderText(dueDate).toLowerCase()}.
-                </Text>
-              ) : null}
             </>
           )}
 
@@ -410,16 +400,6 @@ export default function ScanBillScreen({ navigation, route }: Props) {
       </ScrollView>
     </View>
   );
-}
-
-/**
- * The bill's exact due date is used for this month only; its day becomes the monthly reminder,
- * the same "Remind me every month on" that a manually added bill asks for.
- */
-function reminderText(dueDate: string): string {
-  const day = Number(dueDate.slice(8, 10));
-  if (!day) return "—";
-  return day === END_OF_MONTH ? "Every month, at the end of the month" : `Every month on the ${dayLabel(day)}`;
 }
 
 function Row({ label, value, last }: { label: string; value: string; last?: boolean }) {
