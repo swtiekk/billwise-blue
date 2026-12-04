@@ -19,7 +19,7 @@ import { amountLabel } from "../../api/bills";
 import { Tip, TipKind, buildTips, projectRisk, rangeText, sortByPriority, sumBills } from "../../utils/billInsights";
 import { priorityReasons } from "../../utils/priorityReasons";
 import { STATUS } from "../../utils/statusStyle";
-import { formatShort } from "../../utils/dates";
+import { daysUntil, formatShort } from "../../utils/dates";
 import type { RootStackParamList } from "../../navigation/routes";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Tips">;
@@ -70,9 +70,21 @@ export default function TipsScreen({ navigation }: Props) {
   const status = risk ? STATUS[risk.label] : null;
 
   const showDeferral = !!risk && (recs?.activate_deferral ?? risk.label !== "STABLE");
+  // Only bills of the current pay period can be moved: not overdue (the server refuses those), and due before
+  // the next payday (a later bill already belongs to the next period, so moving it frees nothing now).
+  const periodEnd = risk?.next_payday ?? null;
   const deferrable = useMemo(
-    () => sortByPriority(bills.filter((b) => b.classification === "Deferrable" && b.status !== "paid" && !b.isDeferred)).reverse(), // lowest priority first
-    [bills]
+    () =>
+      sortByPriority(
+        bills.filter(
+          (b) =>
+            b.classification === "Deferrable" &&
+            b.status !== "paid" &&
+            !b.isDeferred &&
+            (!b.dueDate || (daysUntil(b.dueDate) >= 0 && (!periodEnd || b.dueDate < periodEnd)))
+        )
+      ).reverse(), // lowest priority first
+    [bills, periodEnd]
   );
 
   // every deferrable bill starts ticked; untick one to see how the result changes

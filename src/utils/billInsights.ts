@@ -63,6 +63,22 @@ export function explainBill(b: BudgetBill): string {
     case "Rule 4b":
       return `Discretionary but penalized. Has a ${grace}-day grace period — settle soon to avoid charges.`;
 
+    // Additional rules (Section 3.1.2.2): the backend fills the gaps the five main rules leave.
+    case "Overdue":
+      return "Essential bill that is already past its due date. Pay it as soon as possible to avoid penalties or disconnection.";
+
+    case "Rule 2 (out of period)":
+      return `Essential bill with a ${grace}-day grace period, due after your next payday. It belongs to the next pay period, so it can wait until then.`;
+
+    case "Rule 2 extension (no penalty)":
+      return "Essential service without a late penalty. Postpone it only if your budget requires it.";
+
+    case "Rule 3 (no grace)":
+      return "Not essential, but paying late adds a penalty right away. It can be postponed if your budget is tight.";
+
+    case "Rule 3 (no penalty)":
+      return "Not essential and no penalty for paying late, so it can be postponed freely.";
+
     case "Fallback":
       return "No specific rule matched — conservative default applied.";
 
@@ -78,7 +94,7 @@ export function explainBill(b: BudgetBill): string {
 export function projectRisk(risk: RiskAssessment, freed: number): RiskLabel {
   const remaining = Number(risk.remaining_budget_min) + freed;
   const need = Number(risk.total_daily_need_min);
-  if (need === 0 || remaining > need) return "STABLE";
+  if (remaining > need) return "STABLE";
   if (remaining >= need * 0.8) return "AT RISK";
   return "CRITICAL";
 }

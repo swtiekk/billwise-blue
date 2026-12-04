@@ -47,6 +47,7 @@ export type RuleApplied =
   | "Rule 2 extension (no penalty)"
   | "Rule 3 (no grace)"
   | "Rule 3 (no penalty)"
+  | "Overdue"
   | "Fallback"
   | null;
 

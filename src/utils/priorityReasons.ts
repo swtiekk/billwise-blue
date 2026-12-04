@@ -8,7 +8,7 @@ export interface Reason {
 }
 
 // The five Chapter III rules plus the extensions that fill their gaps (api/views.py classify_bill).
-const ESSENTIAL = ["Rule 1", "Rule 2", "Rule 2 (out of period)", "Rule 2 extension (no penalty)"];
+const ESSENTIAL = ["Overdue", "Rule 1", "Rule 2", "Rule 2 (out of period)", "Rule 2 extension (no penalty)"];
 const IMPORTANT = ["Rule 3", "Rule 3 (no grace)", "Rule 3 (no penalty)"];
 const OPTIONAL = ["Rule 4a", "Rule 4b"];
 
