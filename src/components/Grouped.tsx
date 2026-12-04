@@ -154,7 +154,7 @@ export function AmountRow({
   return (
     <View style={[styles.row, !last && styles.divider]}>
       {left ? <View style={styles.leftWrap}>{left}</View> : null}
-      <Text style={[styles.rowTitle, { flex: 1 }]}>{label}</Text>
+      <Text style={[styles.rowTitle, { flex: 1, minWidth: 0 }]} numberOfLines={1}>{label}</Text>
       <View style={styles.amountBox}>
         <Text style={styles.peso}>₱</Text>
         <TextInput
@@ -191,8 +191,9 @@ const styles = StyleSheet.create({
   option: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, borderRadius: 16, paddingHorizontal: 16, backgroundColor: "#F3F7FF", marginBottom: 8 },
   optionOn: { backgroundColor: C.primaryLt },
   optionText: { fontSize: 15, color: C.text, flexShrink: 1 },
-  amountBox: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1.5, borderColor: "#D3E1FA", borderRadius: 14, paddingHorizontal: 10, height: 42, minWidth: 96 },
+  amountBox: { flexDirection: "row", alignItems: "center", gap: 4, borderWidth: 1.5, borderColor: "#D3E1FA", borderRadius: 14, paddingHorizontal: 10, height: 42, width: 124, flexShrink: 0 },
   peso: { fontSize: 15, color: C.muted },
-  amountInput: { flex: 1, color: C.text, textAlign: "right", paddingVertical: 0, minWidth: 48 },
+  // width 0 + flex 1: on the web a text box has a built-in width (about 20 letters) that pushed the box out of the card.
+  amountInput: { flex: 1, width: 0, minWidth: 0, color: C.text, textAlign: "right", paddingVertical: 0 },
   suffix: { fontSize: 12, color: C.muted },
 });
