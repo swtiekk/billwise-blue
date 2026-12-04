@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { View, Pressable, ScrollView, Alert, StyleSheet } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { ChevronRight, LogOut, RefreshCw, Users, Wallet, FileText, BarChart3, Info, Lock, Bell } from "lucide-react-native";
+import { ChevronRight, LogOut, Users, Wallet, FileText, BarChart3, Info, Lock, Bell } from "lucide-react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { C, sh, fmt } from "../../theme";
 import { Text } from "../../ui/Text";
@@ -140,8 +140,6 @@ export default function ProfileScreen({ navigation }: Props) {
 
         <Text style={styles.groupTitle}>My setup</Text>
         <View style={[styles.group, sh.sm]}>
-          <NavRow Icon={RefreshCw} label="Update this period's bills" sub="Enter this period's amounts" onPress={() => navigation.navigate("UpdateBills")} />
-          <View style={styles.divider} />
           <NavRow
             Icon={Users}
             label="Household"
