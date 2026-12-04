@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect } from "react";
-import { View, Pressable, ScrollView, RefreshControl, Alert, StyleSheet } from "react-native";
+import { View, Pressable, ScrollView, RefreshControl, StyleSheet } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { ScanLine, PenLine, Pencil, Trash2 } from "lucide-react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -15,6 +15,7 @@ import { useBills } from "../../hooks/useBills";
 import { BudgetBill, amountLabel } from "../../api/bills";
 import { createSetupBill, deleteSetupBill, updateSetupBill } from "../../api/edit";
 import { errorMessage } from "../../api/client";
+import { confirmAction, showMessage } from "../../utils/confirm";
 import { subscribeBill } from "../../navigation/billBus";
 import { BILL_CATEGORIES } from "../../constants/options";
 import type { RootStackParamList } from "../../navigation/routes";
@@ -45,7 +46,7 @@ export default function EditBillsScreen({ navigation }: Props) {
           else await createSetupBill(b);
           await refresh();
         } catch (e) {
-          Alert.alert("Couldn't save the bill", errorMessage(e));
+          showMessage("Couldn't save the bill", errorMessage(e));
         }
       }),
     [refresh]
@@ -69,21 +70,15 @@ export default function EditBillsScreen({ navigation }: Props) {
     });
 
   const confirmDelete = (b: BudgetBill) =>
-    Alert.alert(`Delete ${b.name}?`, "This removes the bill from your budget.", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await deleteSetupBill(b.id);
-            await refresh();
-          } catch (e) {
-            Alert.alert("Couldn't delete the bill", errorMessage(e));
-          }
-        },
-      },
-    ]);
+    // Alert with buttons does nothing on the web, so this uses confirmAction (the browser's confirm box there).
+    confirmAction(`Delete ${b.name}?`, "This removes the bill from your budget.", "Delete", async () => {
+      try {
+        await deleteSetupBill(b.id);
+        await refresh();
+      } catch (e) {
+        showMessage("Couldn't delete the bill", errorMessage(e));
+      }
+    });
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
