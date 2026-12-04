@@ -280,7 +280,6 @@ export default function ScanBillScreen({ navigation, route }: Props) {
               </View>
               <Field label="Amount (₱)" value={amount} onChange={setAmount} placeholder="0.00" keyboardType="numeric" />
               <DateField label="Due date" value={dueDate} onChange={setDueDate} />
-              {dueDate ? <Text style={styles.reminder}>{reminderText(dueDate)}</Text> : null}
             </>
           ) : (
             <>
