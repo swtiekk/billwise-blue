@@ -21,7 +21,7 @@ const OFFSETS: { days: number; kind: ReminderKind }[] = [
   { days: 0, kind: "due-today" },
 ];
 
-// "Meralco Electric Bill" already ends in "bill", so don't say "bill bill".
+// "CEPALCO Electric Bill" already ends in "bill", so don't say "bill bill".
 const billLabel = (name: string) => (/bill\s*$/i.test(name.trim()) ? name.trim() : `${name.trim()} bill`);
 
 function textFor(kind: ReminderKind, bill: BudgetBill): { title: string; body: string } {

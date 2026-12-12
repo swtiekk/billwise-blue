@@ -16,9 +16,9 @@ export interface Bill {
 }
 
 export const INITIAL_BILLS: Bill[] = [
-  { id: "1", name: "Meralco Electric Bill", amount: 4250, dueDate: "Sep 14", status: "overdue", category: "electricity", isPriority: true, isRecurring: true },
+  { id: "1", name: "CEPALCO Electric Bill", amount: 4250, dueDate: "Sep 14", status: "overdue", category: "electricity", isPriority: true, isRecurring: true },
   { id: "2", name: "Globe Home Internet", amount: 1899, dueDate: "Sep 17", status: "due-soon", category: "internet", isPriority: true, isRecurring: true },
-  { id: "3", name: "Maynilad Water Bill", amount: 780, dueDate: "Sep 20", status: "due-soon", category: "water", isPriority: false, isRecurring: true },
+  { id: "3", name: "COWD Water Bill", amount: 780, dueDate: "Sep 20", status: "due-soon", category: "water", isPriority: false, isRecurring: true },
   { id: "4", name: "SSS Loan Payment", amount: 3500, dueDate: "Sep 25", status: "upcoming", category: "loan", isPriority: true, isRecurring: true },
   { id: "5", name: "PhilHealth Premium", amount: 900, dueDate: "Sep 28", status: "upcoming", category: "insurance", isPriority: false, isRecurring: true },
   { id: "6", name: "PLDT Mobile Plan", amount: 999, dueDate: "Aug 31", status: "paid", category: "phone", isPriority: false, isRecurring: true },
@@ -72,7 +72,7 @@ export const RISK_FACTORS = [
 ] as const;
 
 export const TIPS = [
-  { title: "Pay Meralco First", desc: "Overdue electricity bills incur 2% monthly surcharges. Prioritize this payment today.", action: "Mark as Paid", iconKey: "electricity" as BillCategory },
+  { title: "Pay CEPALCO First", desc: "Overdue electricity bills incur 2% monthly surcharges. Prioritize this payment today.", action: "Mark as Paid", iconKey: "electricity" as BillCategory },
   { title: "Set Up Auto-Pay", desc: "Globe Home Internet is due in 3 days. Enable auto-debit to avoid disconnection fees.", action: "Set Reminder", iconKey: "bell" },
   { title: "SSS Loan Restructuring", desc: "Your SSS loan is 31% of income. Check if SSS restructuring can lower your monthly payment.", action: "Learn More", iconKey: "loan" as BillCategory },
   { title: "Build Emergency Fund", desc: "Save ₱500/month extra to build a ₱10K emergency buffer within 20 months.", action: "Start Saving", iconKey: "savings" },
@@ -92,10 +92,10 @@ export interface Notif {
 }
 
 export const INITIAL_NOTIFS: Notif[] = [
-  { id: "n1", kind: "overdue", title: "Meralco Bill is Overdue", desc: "Your ₱4,250 electric bill was due Sep 14. Late surcharges of 2% may apply.", time: "2 hours ago", group: "Today", read: false },
+  { id: "n1", kind: "overdue", title: "CEPALCO Bill is Overdue", desc: "Your ₱4,250 electric bill was due Sep 14. Late surcharges of 2% may apply.", time: "2 hours ago", group: "Today", read: false },
   { id: "n2", kind: "due-soon", title: "Globe Internet Due in 3 Days", desc: "₱1,899 is due on Sep 17. Pay before the due date to avoid disconnection.", time: "5 hours ago", group: "Today", read: false },
   { id: "n3", kind: "risk", title: "Risk Score Increased to 68", desc: "Your financial risk is now High. Overdue bills are the primary driver. Check your recommendations.", time: "Today, 8:00 AM", group: "Today", read: false },
-  { id: "n4", kind: "due-soon", title: "Maynilad Water Bill Coming Up", desc: "₱780 is due Sep 20 — 3 days from now. Set a reminder to stay on track.", time: "Yesterday", group: "This Week", read: true },
+  { id: "n4", kind: "due-soon", title: "COWD Water Bill Coming Up", desc: "₱780 is due Sep 20 — 3 days from now. Set a reminder to stay on track.", time: "Yesterday", group: "This Week", read: true },
   { id: "n5", kind: "info", title: "SSS Loan Payment Reminder", desc: "Your ₱3,500 SSS loan payment is due Sep 25. You have 8 days to prepare.", time: "Mon, 9:00 AM", group: "This Week", read: true },
   { id: "n6", kind: "info", title: "Budget Tip: Reduce Loan Exposure", desc: "Loan payments make up 31% of your income. Consider restructuring to lower your risk score.", time: "Sun, 11:30 AM", group: "This Week", read: true },
 ];

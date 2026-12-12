@@ -17,7 +17,7 @@ export function categoryFromText(text?: string | null): BillCategory {
   const t = (text ?? "").toLowerCase();
   // Order matters: more specific groups first (e.g. "BDO Credit Card" before loans, "PhilHealth" before healthcare,
   // "School Service" before schools).
-  if (/electric|cepalco|meralco|moresco|veco|davao light/.test(t)) return "electricity";
+  if (/electric|cepalco|moresco/.test(t)) return "electricity";
   if (/water|water district/.test(t)) return "water";
   if (/credit card|metrobank card|bankard|\bciti\b/.test(t)) return "creditcard";
   if (/insur|philhealth|sun life|pru life|manulife|axa|bpi aia|singlife|fwd/.test(t)) return "insurance";

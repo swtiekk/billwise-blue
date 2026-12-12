@@ -274,7 +274,7 @@ export default function ScanBillScreen({ navigation, route }: Props) {
             </>
           ) : editing ? (
             <>
-              <Field label="Bill name" value={name} onChange={setName} placeholder="e.g. Meralco" />
+              <Field label="Bill name" value={name} onChange={setName} placeholder="e.g. CEPALCO" />
               <View style={{ marginBottom: 16 }}>
                 <Sel label="Category" value={category} onChange={setCategory} options={BILL_CATEGORIES} />
               </View>

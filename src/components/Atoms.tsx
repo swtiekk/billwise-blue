@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { View, TextInput, Pressable, StyleSheet, Modal, FlatList } from "react-native";
-import { ChevronDown, Check } from "lucide-react-native";
+import { ChevronDown, Check, Eye, EyeOff } from "lucide-react-native";
 import { C, sh } from "../theme";
 import { Text } from "../ui/Text";
 import { FONT, MAX_SYSTEM_FONT_MULTIPLIER, BASE_TEXT_SCALE } from "../typography";
@@ -32,19 +32,41 @@ export function Field({
   error?: string | null;
 }) {
   const scale = useTextScale() * BASE_TEXT_SCALE;
+  // Password fields get an eye button to show or hide what was typed.
+  const [shown, setShown] = useState(false);
   return (
     <View style={{ marginBottom: 16 }}>
       <FL>{label}</FL>
-      <TextInput
-        value={value}
-        onChangeText={onChange}
-        placeholder={placeholder}
-        keyboardType={keyboardType}
-        secureTextEntry={secureTextEntry}
-        placeholderTextColor="#9DB0D6"
-        maxFontSizeMultiplier={MAX_SYSTEM_FONT_MULTIPLIER}
-        style={[styles.input, error ? styles.inputError : null, { fontFamily: FONT.regular, fontSize: 15 * scale }]}
-      />
+      <View style={{ justifyContent: "center" }}>
+        <TextInput
+          value={value}
+          onChangeText={onChange}
+          placeholder={placeholder}
+          keyboardType={keyboardType}
+          secureTextEntry={secureTextEntry && !shown}
+          autoCapitalize={secureTextEntry ? "none" : undefined}
+          autoCorrect={secureTextEntry ? false : undefined}
+          placeholderTextColor="#9DB0D6"
+          maxFontSizeMultiplier={MAX_SYSTEM_FONT_MULTIPLIER}
+          style={[
+            styles.input,
+            error ? styles.inputError : null,
+            secureTextEntry ? { paddingRight: 48 } : null,
+            { fontFamily: FONT.regular, fontSize: 15 * scale },
+          ]}
+        />
+        {secureTextEntry ? (
+          <Pressable
+            onPress={() => setShown((v) => !v)}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={shown ? "Hide password" : "Show password"}
+            style={styles.eye}
+          >
+            {shown ? <EyeOff size={20} color={C.muted} strokeWidth={2} /> : <Eye size={20} color={C.muted} strokeWidth={2} />}
+          </Pressable>
+        ) : null}
+      </View>
       {error ? <Text style={styles.fieldError}>{error}</Text> : null}
     </View>
   );
@@ -133,6 +155,7 @@ export function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) 
 }
 
 const styles = StyleSheet.create({
+  eye: { position: "absolute", right: 6, width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   fieldLabel: {
     fontSize: 12,
     fontWeight: "500",
