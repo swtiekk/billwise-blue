@@ -22,7 +22,7 @@ export function categoryFromText(text?: string | null): BillCategory {
   if (/credit card|metrobank card|bankard|\bciti\b/.test(t)) return "creditcard";
   if (/insur|philhealth|sun life|pru life|manulife|axa|bpi aia|singlife|fwd/.test(t)) return "insurance";
   if (/health|hospital|medical|maxicare|medicard|intellicare|philcare|avega|polymedic/.test(t)) return "health";
-  if (/transport|school service|rfid|autosweep|easytrip|toll/.test(t)) return "transport";
+  if (/transport|school service/.test(t)) return "transport";
   if (/school|tuition|universit|college|education|ustp|liceo|ateneo/.test(t)) return "school";
   if (/real estate|\brent|rental|\blease\b|\bhoa\b|condo|homes\b|\bland\b|landmasters|property|amortization|pueblo|johndorf|italpinas|abci|camella|megaworld|smdc/.test(t)) return "rent";
   if (/loan|sss|gsis|pag-?ibig|bdo|billease|\btala\b|home credit|gloan|ggives|maya credit/.test(t)) return "loan";
