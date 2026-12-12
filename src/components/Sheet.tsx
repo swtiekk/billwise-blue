@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Animated, Easing, Modal, View, Pressable, KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
+import { Animated, Easing, Modal, View, Pressable, KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from "react-native";
 import { C } from "../theme";
 import { Text } from "../ui/Text";
 import { useReducedMotion } from "../hooks/useReducedMotion";
@@ -63,7 +63,10 @@ export function Sheet({
         <Animated.View style={[styles.sheet, { transform: [{ translateY }] }]}>
           <View style={styles.handle} />
           <Text style={styles.title}>{title}</Text>
-          {children}
+          {/* Long lists (like the 31 payday options) scroll inside the sheet instead of running off the screen. */}
+          <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            {children}
+          </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
@@ -73,7 +76,9 @@ export function Sheet({
 const styles = StyleSheet.create({
   wrap: { flex: 1, justifyContent: "flex-end" },
   backdrop: { backgroundColor: "rgba(18,41,95,0.45)" },
-  sheet: { backgroundColor: "#FFF", borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 28 },
+  sheet: { backgroundColor: "#FFF", borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 10, paddingBottom: 12, maxHeight: "85%" },
+  scroll: { flexGrow: 0, flexShrink: 1 },
+  scrollContent: { paddingBottom: 16 },
   handle: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "#D3E1FA", marginBottom: 14 },
   title: { fontSize: 20, fontWeight: "800", color: C.text, marginBottom: 16 },
 });
