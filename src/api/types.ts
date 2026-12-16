@@ -25,7 +25,7 @@ export interface Household {
   total_members: number;
   no_of_earners: number;
   no_of_dependents: number;
-  dependents?: { relationship: string }[];
+  dependents?: { name?: string; relationship: string }[];
   no_of_children: number;
   no_of_seniors: number;
   housing_type: string;
@@ -33,6 +33,8 @@ export interface Household {
   daily_food_expense_max: string;
   daily_transport_expense_min: string;
   daily_transport_expense_max: string;
+  food_expense_period?: string;
+  transport_expense_period?: string;
   setup_completed: boolean;
 }
 

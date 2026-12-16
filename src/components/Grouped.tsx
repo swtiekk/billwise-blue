@@ -21,6 +21,15 @@ export function Note({ children }: { children: React.ReactNode }) {
   return <Text style={styles.note}>{children}</Text>;
 }
 
+/** "Fields marked * are required." Shown on forms that have required fields (panel comment #1). */
+export function RequiredNote() {
+  return (
+    <Text style={styles.note}>
+      Fields marked <Text style={styles.req}>*</Text> are required.
+    </Text>
+  );
+}
+
 /** A white rounded card. Rows inside it get dividers between them (pass `last` on the final row). */
 export function Group({ children }: { children: React.ReactNode }) {
   return <View style={[styles.group, sh.sm]}>{children}</View>;
@@ -86,6 +95,7 @@ export function PickerRow({
   options,
   onChange,
   display,
+  required,
   last,
 }: {
   label: string;
@@ -94,6 +104,8 @@ export function PickerRow({
   options: string[];
   onChange: (v: string) => void;
   display?: (v: string) => string;
+  /** Adds a red * after the label (panel comment #1). */
+  required?: boolean;
   last?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -106,7 +118,10 @@ export function PickerRow({
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${shown}`}
       >
-        <Text style={styles.pickLabel}>{label}</Text>
+        <Text style={styles.pickLabel}>
+          {label}
+          {required ? <Text style={styles.req}> *</Text> : null}
+        </Text>
         <View style={styles.pickValueWrap}>
           <Text style={[styles.pickValue, !value && { color: C.muted }]} numberOfLines={1}>{shown}</Text>
           <ChevronDown size={16} color={value ? C.primary : C.muted} strokeWidth={2.2} />
@@ -141,6 +156,7 @@ export function AmountRow({
   value,
   onChange,
   suffix,
+  required,
   last,
 }: {
   left?: React.ReactNode;
@@ -148,13 +164,18 @@ export function AmountRow({
   value: string;
   onChange: (v: string) => void;
   suffix?: string;
+  /** Adds a red * after the label (panel comment #1). */
+  required?: boolean;
   last?: boolean;
 }) {
   const scale = useTextScale() * BASE_TEXT_SCALE;
   return (
     <View style={[styles.row, !last && styles.divider]}>
       {left ? <View style={styles.leftWrap}>{left}</View> : null}
-      <Text style={[styles.rowTitle, { flex: 1, minWidth: 0 }]} numberOfLines={1}>{label}</Text>
+      <Text style={[styles.rowTitle, { flex: 1, minWidth: 0 }]} numberOfLines={1}>
+        {label}
+        {required ? <Text style={styles.req}> *</Text> : null}
+      </Text>
       <View style={styles.amountBox}>
         <Text style={styles.peso}>₱</Text>
         <TextInput
@@ -174,6 +195,7 @@ export function AmountRow({
 }
 
 const styles = StyleSheet.create({
+  req: { color: C.red, fontWeight: "700" },
   sectionLabel: { fontSize: 13, fontWeight: "600", color: C.sub, marginLeft: 4, marginBottom: -8 },
   note: { fontSize: 12, color: C.muted, lineHeight: 18, marginLeft: 4, marginTop: -6 },
   group: { backgroundColor: C.surface, borderRadius: 22, paddingHorizontal: 14 },

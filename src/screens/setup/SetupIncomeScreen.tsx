@@ -3,8 +3,9 @@ import { View, Pressable, ScrollView, StyleSheet } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { C, fmt } from "../../theme";
 import { Text } from "../../ui/Text";
-import { Group, GroupRow, Note, PickerRow, SectionLabel } from "../../components/Grouped";
+import { AmountRow, Group, GroupRow, Note, PickerRow, RequiredNote, SectionLabel } from "../../components/Grouped";
 import { SetupLayout } from "../../components/SetupLayout";
+import { ExtraIncomeSection } from "../../components/ExtraIncomeSection";
 import { ScreenLoading } from "../../components/ScreenLoading";
 import { useSetup, combinedIncome } from "../../context/SetupContext";
 import { useLoadDraft } from "../../hooks/useLoadDraft";
@@ -13,10 +14,8 @@ import { errorMessage } from "../../api/client";
 import {
   DAY_OPTIONS,
   FREQUENCIES,
-  INCOME_BANDS,
   PAYDAY_PRESETS,
   WEEKDAYS,
-  bandFor,
   dayFromLabel,
   dayLabel,
 } from "../../constants/options";
@@ -34,16 +33,23 @@ export default function SetupIncomeScreen({ navigation, route }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [customDays, setCustomDays] = useState<Record<string, boolean>>({});
+  const [extraTotal, setExtraTotal] = useState(0); // extra income that counts this pay period (edit mode)
 
   const earner = draft.earners.find((e) => e.id === activeId) ?? draft.earners[0];
-  const combined = combinedIncome(draft.earners, bandFor);
+  const combined = combinedIncome(draft.earners);
 
   const next = async () => {
     if (saving) return;
     for (const e of draft.earners) {
-      if (!e.incomeRange || !scheduleComplete(e)) {
+      const amount = Number(e.income);
+      if (e.income.trim() === "" || !Number.isFinite(amount) || amount < 0) {
         setActiveId(e.id);
-        setError(`Choose how much and which payday(s) for ${e.firstName}.`);
+        setError(`Enter how much ${e.firstName} receives each payday.`);
+        return;
+      }
+      if (!scheduleComplete(e)) {
+        setActiveId(e.id);
+        setError(`Choose how often and which payday(s) for ${e.firstName}.`);
         return;
       }
     }
@@ -78,9 +84,9 @@ export default function SetupIncomeScreen({ navigation, route }: Props) {
       title={edit ? "Income and paydays" : "How does money come in?"}
       subtitle={
         edit
-          ? combined.max === 0
+          ? combined === 0
             ? "What each earner brings in, and when."
-            : `Combined ${fmt(combined.min)} – ${fmt(combined.max)}`
+            : `Combined ${fmt(combined)}`
           : "How much does each earner bring in, and when?"
       }
       onBack={() => navigation.goBack()}
@@ -112,6 +118,7 @@ export default function SetupIncomeScreen({ navigation, route }: Props) {
                 <SectionLabel>{`${earner.firstName}'s pay`}</SectionLabel>
                 <Group>
                   <PickerRow
+                    required
                     label="How often"
                     value={earner.frequency || null}
                     options={FREQUENCIES}
@@ -121,16 +128,16 @@ export default function SetupIncomeScreen({ navigation, route }: Props) {
                         : updateEarner(earner.id, { frequency: f, paydayWeekday: null, payday1: null, payday2: null })
                     }
                   />
-                  <PickerRow
+                  <AmountRow
+                    required
                     label={AMOUNT_LABEL[earner.frequency] ?? "Each payday"}
-                    value={earner.incomeRange || null}
-                    placeholder="Choose amount"
-                    options={INCOME_BANDS.map((x) => x.label)}
-                    onChange={(v) => updateEarner(earner.id, { incomeRange: v })}
+                    value={earner.income}
+                    onChange={(v) => updateEarner(earner.id, { income: v.replace(/[^0-9.]/g, "") })}
                   />
 
                   {earner.frequency === "Weekly" ? (
                     <PickerRow
+                      required
                       label="Payday"
                       value={earner.paydayWeekday != null ? WEEKDAYS[earner.paydayWeekday] : null}
                       placeholder="Choose day"
@@ -142,6 +149,7 @@ export default function SetupIncomeScreen({ navigation, route }: Props) {
 
                   {earner.frequency === "Monthly" ? (
                     <PickerRow
+                      required
                       label="Payday"
                       value={earner.payday1 ? dayLabel(earner.payday1) : null}
                       placeholder="Choose day"
@@ -154,6 +162,7 @@ export default function SetupIncomeScreen({ navigation, route }: Props) {
                   {earner.frequency === "Twice a month" ? (
                     <>
                       <PickerRow
+                        required
                         label="Paydays"
                         value={custom ? "Other days" : matchesPreset ? PRESET.label : null}
                         placeholder="Choose days"
@@ -172,6 +181,7 @@ export default function SetupIncomeScreen({ navigation, route }: Props) {
                       {custom ? (
                         <>
                           <PickerRow
+                            required
                             label="First payday"
                             value={earner.payday1 ? dayLabel(earner.payday1) : null}
                             placeholder="Choose day"
@@ -179,6 +189,7 @@ export default function SetupIncomeScreen({ navigation, route }: Props) {
                             onChange={(v) => updateEarner(earner.id, { payday1: dayFromLabel(v) })}
                           />
                           <PickerRow
+                            required
                             label="Second payday"
                             value={earner.payday2 ? dayLabel(earner.payday2) : null}
                             placeholder="Choose day"
@@ -205,14 +216,18 @@ export default function SetupIncomeScreen({ navigation, route }: Props) {
                 </Group>
                 <Note>
                   {earner.frequency === "Twice a month"
-                    ? "Count one payday only: ₱32,000 a month paid twice is ₱16,000 each payday. Some offices pay on other days, like the 12th and 27th. "
+                    ? "Enter the exact take-home pay for one payday: ₱32,000 a month paid twice is ₱16,000 each payday. Some offices pay on other days, like the 12th and 27th. "
                     : ""}
-                  {earner.frequency !== "Weekly" ? "If a payday falls on a weekend, we count the Friday before." : ""}
+                  {earner.frequency !== "Weekly" ? "If a payday falls on a weekend or a holiday, we count the working day before." : "If a payday falls on a holiday, we count the working day before."}
                 </Note>
               </>
             );
           })()
         : null}
+
+      {edit ? <ExtraIncomeSection earners={draft.earners} onTotal={setExtraTotal} /> : null}
+
+      <RequiredNote />
 
       {/* everyone together */}
       <SectionLabel>All earners</SectionLabel>
@@ -220,8 +235,8 @@ export default function SetupIncomeScreen({ navigation, route }: Props) {
         <GroupRow
           last
           title="Combined income"
-          sub="Per pay period"
-          right={<Text style={styles.combined}>{combined.max === 0 ? "—" : `${fmt(combined.min)} – ${fmt(combined.max)}`}</Text>}
+          sub={extraTotal > 0 ? `This pay period, with ${fmt(extraTotal)} extra` : "Per pay period"}
+          right={<Text style={styles.combined}>{combined + extraTotal === 0 ? "—" : fmt(combined + extraTotal)}</Text>}
         />
       </Group>
     </SetupLayout>

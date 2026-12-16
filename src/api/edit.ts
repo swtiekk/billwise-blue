@@ -2,7 +2,7 @@ import { api } from "./client";
 import type { ApiBill, Household } from "./types";
 import type { SetupDraft } from "../context/SetupContext";
 import type { BillInput } from "../navigation/billBus";
-import { bandFor, bandForRange, normalizeFrequency, normalizeHousing, LEGACY_DEPENDENT_RELATIONSHIP } from "../constants/options";
+import { incomeFromAmount, incomeToAmount, normalizeFrequency, normalizeHousing, DEPENDENT_RELATIONSHIPS, OWNER_RELATIONSHIP, fromPerDay, periodFromKey, periodKey, toPerDay } from "../constants/options";
 import { householdPayload } from "./setup";
 import { parseRange } from "./bills";
 
@@ -12,9 +12,10 @@ export interface ServerEarner {
   earner_id: number;
   first_name: string;
   last_name: string;
+  relationship?: string;
   income_id: number | null;
   frequency: string;
-  range_amount: string;
+  income_amount: string;
   payday_weekday: number | null;
   payday_day_1: number | null;
   payday_day_2: number | null;
@@ -37,18 +38,24 @@ const num = (v: string | number | null | undefined) => String(Number(v ?? 0));
 export function toDraft(s: CurrentSetup): SetupDraft {
   const h = s.household;
   return {
-    // The server returns each dependent's relationship. Older households only have a count.
+    // Each dependent's name and relationship. Older households saved no name (or only a count): those come
+    // back with an empty name and must be completed before Edit Household can be saved.
     dependents: h.dependents?.length
-      ? h.dependents.map((d, i) => ({ id: `d${i}`, relationship: d.relationship }))
-      : Array.from({ length: h.no_of_dependents ?? 0 }, (_, i) => ({ id: `d${i}`, relationship: LEGACY_DEPENDENT_RELATIONSHIP })),
+      ? h.dependents.map((d, i) => ({
+          id: `d${i}`,
+          name: d.name ?? "",
+          relationship: DEPENDENT_RELATIONSHIPS.includes(d.relationship) ? d.relationship : "",
+        }))
+      : Array.from({ length: h.no_of_dependents ?? 0 }, (_, i) => ({ id: `d${i}`, name: "", relationship: "" })),
     housing: normalizeHousing(h.housing_type),
-    earners: s.earners.map((e) => ({
+    earners: s.earners.map((e, i) => ({
       id: `e${e.earner_id}`,
       serverId: e.earner_id,
       firstName: e.first_name,
       lastName: e.last_name,
+      relationship: i === 0 ? OWNER_RELATIONSHIP : e.relationship ?? "",
       frequency: normalizeFrequency(e.frequency),
-      incomeRange: bandForRange(e.range_amount)?.label ?? "",
+      income: incomeFromAmount(e.income_amount),
       paydayWeekday: e.payday_weekday,
       payday1: e.payday_day_1,
       payday2: e.payday_day_2,
@@ -72,8 +79,10 @@ export function toDraft(s: CurrentSetup): SetupDraft {
         max: String(hi),
       };
     }),
-    dailyFood: num(h.daily_food_expense_min),
-    dailyTransport: num(h.daily_transport_expense_min),
+    foodPeriod: periodFromKey(h.food_expense_period),
+    transportPeriod: periodFromKey(h.transport_expense_period),
+    dailyFood: String(fromPerDay(h.daily_food_expense_min, periodFromKey(h.food_expense_period))),
+    dailyTransport: String(fromPerDay(h.daily_transport_expense_min, periodFromKey(h.transport_expense_period))),
   };
 }
 
@@ -86,6 +95,7 @@ export const saveHouseholdEdit = (d: SetupDraft) =>
       earner_id: e.serverId ?? null,
       first_name: e.firstName,
       last_name: e.lastName,
+      relationship: e.relationship,
     })),
   });
 
@@ -94,7 +104,7 @@ export const saveIncomeEdit = (d: SetupDraft) =>
     earners: d.earners.map((e) => ({
       earner_id: e.serverId,
       frequency: e.frequency,
-      range_amount: bandFor(e.incomeRange)?.value ?? "",
+      income_amount: incomeToAmount(e.income),
       payday_weekday: e.frequency === "Weekly" ? e.paydayWeekday : null,
       payday_day_1: e.frequency === "Weekly" ? null : e.payday1,
       payday_day_2: e.frequency === "Twice a month" ? e.payday2 : null,
@@ -105,8 +115,10 @@ export const saveIncomeEdit = (d: SetupDraft) =>
 export const saveRangesEdit = (d: SetupDraft) =>
   api.put("/api/setup/ranges/", {
     bills: [],
-    daily_food: Number(d.dailyFood),
-    daily_transport: Number(d.dailyTransport),
+    daily_food: toPerDay(d.dailyFood, d.foodPeriod),
+    daily_transport: toPerDay(d.dailyTransport, d.transportPeriod),
+    food_period: periodKey(d.foodPeriod),
+    transport_period: periodKey(d.transportPeriod),
   });
 
 // ---------------------------------------------------------------- bills (Edit Budget Items)

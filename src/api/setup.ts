@@ -2,16 +2,17 @@ import { api } from "./client";
 import { getRecommendations, getRisk } from "./insights";
 import type { Household } from "./types";
 import { dependentCounts, type SetupDraft } from "../context/SetupContext";
-import { bandFor } from "../constants/options";
+import { incomeToAmount, periodKey, toPerDay } from "../constants/options";
 
 export interface SetupPayload {
   household: { no_of_children: number; no_of_seniors: number; no_of_dependents: number; total_members: number; housing_type: string };
-  dependents: { relationship: string }[];
+  dependents: { name: string; relationship: string }[];
   earners: {
     first_name: string;
     last_name: string;
+    relationship: string;
     frequency: string;
-    range_amount: string;
+    income_amount: number | null;
     payday_weekday: number | null;
     payday_day_1: number | null;
     payday_day_2: number | null;
@@ -32,6 +33,8 @@ export interface SetupPayload {
   }[];
   daily_food: number;
   daily_transport: number;
+  food_period: string;
+  transport_period: string;
 }
 
 /** The household part of the payload, shared with the edit screens. */
@@ -45,7 +48,7 @@ export function householdPayload(d: SetupDraft) {
       total_members: d.earners.length + d.dependents.length,
       housing_type: d.housing,
     },
-    dependents: d.dependents.map((x) => ({ relationship: x.relationship })),
+    dependents: d.dependents.map((x) => ({ name: x.name.trim(), relationship: x.relationship })),
   };
 }
 
@@ -55,8 +58,9 @@ export function buildSetupPayload(d: SetupDraft): SetupPayload {
     earners: d.earners.map((e) => ({
       first_name: e.firstName,
       last_name: e.lastName,
+      relationship: e.relationship,
       frequency: e.frequency,
-      range_amount: bandFor(e.incomeRange)?.value ?? "",
+      income_amount: incomeToAmount(e.income),
       payday_weekday: e.frequency === "Weekly" ? e.paydayWeekday : null,
       payday_day_1: e.frequency === "Weekly" ? null : e.payday1,
       payday_day_2: e.frequency === "Twice a month" ? e.payday2 : null,
@@ -75,8 +79,10 @@ export function buildSetupPayload(d: SetupDraft): SetupPayload {
       min_amount: Number(b.min),
       max_amount: Number(b.max),
     })),
-    daily_food: Number(d.dailyFood),
-    daily_transport: Number(d.dailyTransport),
+    daily_food: toPerDay(d.dailyFood, d.foodPeriod),
+    daily_transport: toPerDay(d.dailyTransport, d.transportPeriod),
+    food_period: periodKey(d.foodPeriod),
+    transport_period: periodKey(d.transportPeriod),
   };
 }
 

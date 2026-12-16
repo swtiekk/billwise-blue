@@ -34,6 +34,7 @@ export type RootStackParamList = {
   Profile: undefined;
 
   Notifications: undefined;
+  Reports: undefined; // panel comments #10 and #11, opened from the Tips tab
 
   // Profile > Edit Setup (they reuse the setup screens, pre-filled)
   UpdateBills: undefined;

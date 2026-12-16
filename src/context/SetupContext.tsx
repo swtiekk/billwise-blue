@@ -1,13 +1,15 @@
 import React, { createContext, useCallback, useContext, useMemo, useState } from "react";
 import type { BillInput } from "../navigation/billBus";
+import type { ExpensePeriod } from "../constants/options";
 
 export interface DraftEarner {
   id: string;
   serverId?: number; // set when the earner already exists in the database (edit mode)
   firstName: string;
   lastName: string;
+  relationship: string; // to the account owner: "Self" for the owner, else Spouse | Child | Parent | Sibling | Other relative
   frequency: string; // Weekly | Twice a month | Monthly
-  incomeRange: string; // an INCOME_BANDS label (amount per payday), "" until chosen
+  income: string; // exact amount per payday, typed by the user ("" until entered)
   paydayWeekday: number | null; // Weekly: 0 = Monday ... 6 = Sunday
   payday1: number | null; // Monthly / Twice a month: day of month (31 = end of month)
   payday2: number | null; // Twice a month: the second day
@@ -30,10 +32,11 @@ export interface DraftBill {
   max: string;
 }
 
-/** A dependent is only a relationship. They belong to the household, so no earner needs to be picked. */
+/** A family member who relies on the earners: a name and their relationship to the account owner. */
 export interface DraftDependent {
   id: string;
-  relationship: string; // Child | Parent | Grandparent (or the legacy "Parent / grandparent")
+  name: string; // required; older households saved none, so it can be "" until they add one
+  relationship: string; // Spouse | Child | Parent | Grandparent | Sibling | Other relative
 }
 
 export interface SetupDraft {
@@ -41,8 +44,11 @@ export interface SetupDraft {
   housing: string; // Renting | Not renting
   earners: DraftEarner[];
   bills: DraftBill[];
+  /** Amounts as the user entered them, in foodPeriod / transportPeriod. */
   dailyFood: string;
   dailyTransport: string;
+  foodPeriod: ExpensePeriod;
+  transportPeriod: ExpensePeriod;
 }
 
 const EMPTY: SetupDraft = {
@@ -52,16 +58,19 @@ const EMPTY: SetupDraft = {
   bills: [],
   dailyFood: "",
   dailyTransport: "",
+  foodPeriod: "Per day",
+  transportPeriod: "Per day",
 };
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
 interface SetupValue {
   draft: SetupDraft;
-  patch: (p: Partial<Pick<SetupDraft, "housing" | "dailyFood" | "dailyTransport">>) => void;
-  addDependent: (relationship: string) => void;
+  patch: (p: Partial<Pick<SetupDraft, "housing" | "dailyFood" | "dailyTransport" | "foodPeriod" | "transportPeriod">>) => void;
+  addDependent: (name: string, relationship: string) => void;
+  updateDependent: (id: string, p: Partial<DraftDependent>) => void;
   removeDependent: (id: string) => void;
-  addEarner: (firstName: string, lastName: string) => void;
+  addEarner: (firstName: string, lastName: string, relationship: string) => void;
   updateEarner: (id: string, p: Partial<DraftEarner>) => void;
   removeEarner: (id: string) => void;
   addBill: (b: BillInput) => void;
@@ -79,20 +88,24 @@ export function SetupProvider({ children }: { children: React.ReactNode }) {
 
   const patch = useCallback<SetupValue["patch"]>((p) => setDraft((d) => ({ ...d, ...p })), []);
 
-  const addDependent = useCallback((relationship: string) => {
-    setDraft((d) => ({ ...d, dependents: [...d.dependents, { id: uid(), relationship }] }));
+  const addDependent = useCallback((name: string, relationship: string) => {
+    setDraft((d) => ({ ...d, dependents: [...d.dependents, { id: uid(), name, relationship }] }));
+  }, []);
+
+  const updateDependent = useCallback((id: string, p: Partial<DraftDependent>) => {
+    setDraft((d) => ({ ...d, dependents: d.dependents.map((x) => (x.id === id ? { ...x, ...p } : x)) }));
   }, []);
 
   const removeDependent = useCallback((id: string) => {
     setDraft((d) => ({ ...d, dependents: d.dependents.filter((x) => x.id !== id) }));
   }, []);
 
-  const addEarner = useCallback((firstName: string, lastName: string) => {
+  const addEarner = useCallback((firstName: string, lastName: string, relationship: string) => {
     setDraft((d) => ({
       ...d,
       earners: [
         ...d.earners,
-        { id: uid(), firstName, lastName, frequency: "Monthly", incomeRange: "", paydayWeekday: null, payday1: null, payday2: null },
+        { id: uid(), firstName, lastName, relationship, frequency: "Monthly", income: "", paydayWeekday: null, payday1: null, payday2: null },
       ],
     }));
   }, []);
@@ -142,8 +155,8 @@ export function SetupProvider({ children }: { children: React.ReactNode }) {
   const reset = useCallback(() => setDraft(EMPTY), []);
 
   const value = useMemo(
-    () => ({ draft, patch, addDependent, removeDependent, addEarner, updateEarner, removeEarner, addBill, updateBill, removeBill, replace, reset }),
-    [draft, patch, addDependent, removeDependent, addEarner, updateEarner, removeEarner, addBill, updateBill, removeBill, replace, reset]
+    () => ({ draft, patch, addDependent, updateDependent, removeDependent, addEarner, updateEarner, removeEarner, addBill, updateBill, removeBill, replace, reset }),
+    [draft, patch, addDependent, updateDependent, removeDependent, addEarner, updateEarner, removeEarner, addBill, updateBill, removeBill, replace, reset]
   );
 
   return <SetupContext.Provider value={value}>{children}</SetupContext.Provider>;
@@ -158,16 +171,14 @@ export function useSetup(): SetupValue {
 /** What the backend stores: children, and seniors (a parent or grandparent). */
 export function dependentCounts(deps: DraftDependent[]) {
   const children = deps.filter((d) => d.relationship === "Child").length;
-  return { children, seniors: deps.length - children };
+  const seniors = deps.filter((d) => d.relationship === "Parent" || d.relationship === "Grandparent").length;
+  return { children, seniors };
 }
 
-/** Sum of the income bands chosen so far (per pay period). */
-export function combinedIncome(earners: DraftEarner[], bandFor: (label: string) => { min: number; max: number } | undefined) {
-  return earners.reduce(
-    (acc, e) => {
-      const band = bandFor(e.incomeRange);
-      return band ? { min: acc.min + band.min, max: acc.max + band.max } : acc;
-    },
-    { min: 0, max: 0 }
-  );
+/** Sum of every earner's exact income per payday (per pay period). */
+export function combinedIncome(earners: DraftEarner[]): number {
+  return earners.reduce((sum, e) => {
+    const n = Number(e.income);
+    return e.income.trim() !== "" && Number.isFinite(n) ? sum + n : sum;
+  }, 0);
 }

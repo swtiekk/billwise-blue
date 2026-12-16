@@ -1,7 +1,7 @@
 import React from "react";
 import { Platform } from "react-native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { ScreenFade } from "../components/Motion";
+import { ScreenFade } from "../components/Motion";  
 import type { RootStackParamList } from "./routes";
 
 import SplashScreen from "../screens/auth/SplashScreen";
@@ -20,6 +20,7 @@ import BudgetScreen from "../screens/tabs/BudgetScreen";
 import TipsScreen from "../screens/tabs/TipsScreen";
 import ProfileScreen from "../screens/tabs/ProfileScreen";
 import NotificationsScreen from "../screens/NotificationsScreen";
+import ReportsScreen from "../screens/ReportsScreen";
 
 import ScanBillScreen from "../screens/bills/ScanBillScreen";
 import BillFormModal from "../screens/bills/BillFormModal";
@@ -79,6 +80,7 @@ export default function RootNavigator() {
       <Stack.Screen name="About" component={AboutScreen} />
       <Stack.Screen name="Privacy" component={PrivacyScreen} />
       <Stack.Screen name="Notifications" component={NotificationsScreen} />
+      <Stack.Screen name="Reports" component={ReportsScreen} />
 
       {/* Bill entry */}
       <Stack.Screen name="ScanBill" component={ScanBillScreen} options={{ animation: "slide_from_bottom" }} />

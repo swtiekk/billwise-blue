@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Pressable, ScrollView, RefreshControl, StyleSheet } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { AlertTriangle, CalendarClock, CheckCircle2, Info, Check } from "lucide-react-native";
+import { AlertTriangle, CalendarClock, CheckCircle2, Info, Check, ChartPie, ChevronRight } from "lucide-react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { C, sh, fmt } from "../../theme";
 import { Text } from "../../ui/Text";
@@ -38,7 +38,7 @@ const TIP_ICON = { alert: AlertTriangle, check: CheckCircle2, info: Info, calend
 /** Solid color for the status pill. */
 const SOLID = { STABLE: C.green, "AT RISK": C.amber, CRITICAL: C.red } as const;
 
-/** Where the pay goes. Uses the lower end of income, the same numbers the risk label uses, so they always agree. */
+/** Where the pay goes. Uses the same numbers as the risk label (exact income, bills at their highest), so they always agree. */
 function payBreakdown(risk: NonNullable<ReturnType<typeof useRisk>["risk"]>) {
   const remaining = Number(risk.remaining_budget_min); // income (low) minus bills (high)
   const bills = Number(risk.total_bill_allocations);
@@ -188,7 +188,7 @@ export default function TipsScreen({ navigation }: Props) {
                     </Text>
                   </View>
                 ))}
-                <Text style={styles.payNote}>Based on the lower end of your income, to stay on the safe side.</Text>
+                <Text style={styles.payNote}>Bills with a range count at their highest amount, to stay on the safe side.</Text>
               </View>
             );
           })()
@@ -286,6 +286,23 @@ export default function TipsScreen({ navigation }: Props) {
 
         <Btn onPress={() => navigation.navigate("Analysis")}>Re-run analysis</Btn>
         <Text style={styles.hint}>Re-ranks your bills and checks your budget again, then goes back to Home.</Text>
+
+        {/* Reports (panel comments #10 and #11) */}
+        <Pressable
+          onPress={() => navigation.navigate("Reports")}
+          style={({ pressed }) => [styles.reportCard, sh.sm, pressed && { opacity: 0.85 }]}
+          accessibilityRole="button"
+          accessibilityLabel="View reports"
+        >
+          <View style={styles.reportIcon}>
+            <ChartPie size={20} color={C.primary} strokeWidth={2} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.reportTitle}>View reports</Text>
+            <Text style={styles.reportSub}>Your spending by month and category, and how this year compares to last year.</Text>
+          </View>
+          <ChevronRight size={18} color={C.muted} strokeWidth={2} />
+        </Pressable>
       </ScrollView>
       </FadeIn>
 
@@ -295,6 +312,10 @@ export default function TipsScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
+  reportCard: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.surface, borderRadius: 22, padding: 14, marginTop: 6 },
+  reportIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: C.primaryLt, alignItems: "center", justifyContent: "center" },
+  reportTitle: { fontSize: 15, fontWeight: "700", color: C.text },
+  reportSub: { fontSize: 12, color: C.muted, marginTop: 2, lineHeight: 17 },
   scroll: { paddingHorizontal: 16, paddingTop: SAFE_TOP, paddingBottom: 16, gap: 14 },
   chat: { flexDirection: "row", alignItems: "flex-end", gap: 10 },
   bubble: { flex: 1, backgroundColor: C.surface, borderRadius: 22, borderBottomLeftRadius: 6, paddingHorizontal: 16, paddingVertical: 13 },

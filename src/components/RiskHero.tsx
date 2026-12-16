@@ -49,7 +49,6 @@ export function RiskHero({ risk, onPressLeft }: { risk: RiskAssessment | null; o
   const s = STATUS[label];
   const { total, covered } = runway(risk);
   const remMin = Number(risk.remaining_budget_min);
-  const remMax = Number(risk.remaining_budget_max);
   const perDay = total > 0 ? Math.max(0, Math.floor(remMin / total)) : null;
 
   const sub =
@@ -92,7 +91,7 @@ export function RiskHero({ risk, onPressLeft }: { risk: RiskAssessment | null; o
             {onPressLeft ? <ChevronRight size={14} color={C.muted} strokeWidth={2.2} /> : null}
           </View>
           <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>
-            {Math.abs(remMax - remMin) > 0.5 ? `${money(remMin)} – ${money(remMax)}` : money(remMin)}
+            {money(remMin)}
           </Text>
         </PressableScale>
         <View style={styles.stat}>

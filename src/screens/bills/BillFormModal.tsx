@@ -156,9 +156,9 @@ export default function BillFormModal({ navigation, route }: Props) {
           </>
         ) : (
           <>
-            <Field label="Bill name" value={name} onChange={setName} placeholder="e.g. Water refill, Rent" />
+            <Field label="Bill name" value={name} onChange={setName} placeholder="e.g. Water refill, Rent" required />
             <View style={{ marginBottom: 16 }}>
-              <Sel label="Category" value={category} onChange={setCategory} options={BILL_CATEGORIES} />
+              <Sel label="Category" value={category} onChange={setCategory} options={BILL_CATEGORIES} required />
             </View>
           </>
         )}
@@ -166,10 +166,10 @@ export default function BillFormModal({ navigation, route }: Props) {
         <Text style={styles.sectionLabel}>{isDaily ? "Estimated daily cost" : "Estimated monthly cost"}</Text>
         <View style={{ flexDirection: "row", gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Field label="Lowest (₱)" value={min} onChange={(v) => setMin(money(v))} placeholder="e.g. 5000" keyboardType="numeric" />
+            <Field label="Lowest (₱)" value={min} onChange={(v) => setMin(money(v))} placeholder="e.g. 5000" keyboardType="numeric" required />
           </View>
           <View style={{ flex: 1 }}>
-            <Field label="Highest (₱)" value={max} onChange={(v) => setMax(money(v))} placeholder="e.g. 8000" keyboardType="numeric" />
+            <Field label="Highest (₱)" value={max} onChange={(v) => setMax(money(v))} placeholder="e.g. 8000" keyboardType="numeric" required />
           </View>
         </View>
         <Text style={[styles.help, { marginTop: -6, marginBottom: 14 }]}>A rough range is fine. It changes month to month.</Text>
@@ -181,6 +181,7 @@ export default function BillFormModal({ navigation, route }: Props) {
               value={reminder != null ? dayLabel(reminder) : "Select day"}
               onChange={(v) => setReminder(dayFromLabel(v))}
               options={DAY_OPTIONS}
+              required
             />
           </View>
         ) : null}
@@ -193,6 +194,7 @@ export default function BillFormModal({ navigation, route }: Props) {
           <Toggle on={isDaily} onToggle={() => setIsDaily((v) => !v)} />
         </View>
 
+        <Text style={styles.reqNote}>Fields marked <Text style={styles.reqStar}>*</Text> are required.</Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
         {canDelete ? (
@@ -217,6 +219,8 @@ export default function BillFormModal({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
+  reqNote: { fontSize: 12, color: C.muted, marginTop: 12 },
+  reqStar: { color: C.red, fontWeight: "700" },
   billerCard: { backgroundColor: C.surface, borderRadius: 22, padding: 14, flexDirection: "row", alignItems: "center", gap: 12 },
   billerIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.primaryLt, alignItems: "center", justifyContent: "center" },
   billerName: { fontSize: 16, fontWeight: "700", color: C.text },

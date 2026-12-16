@@ -5,6 +5,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { C, sh } from "../../theme";
 import { Text } from "../../ui/Text";
 import { Field, Btn } from "../../components/Atoms";
+import { PasswordStrength, passwordAcceptable } from "../../components/PasswordStrength";
 import { BrandMark } from "../../components/BrandMark";
 import { FocusedStatusBar } from "../../components/FocusedStatusBar";
 import { register } from "../../api/auth";
@@ -38,7 +39,8 @@ export default function SignupScreen({ navigation }: Props) {
     if (!firstName.trim()) next.firstName = "Enter your first name.";
     if (!lastName.trim()) next.lastName = "Enter your last name.";
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) next.email = "Enter a valid email address.";
-    if (pass.length < 8) next.pass = "Password must be at least 8 characters.";
+    if (!pass) next.pass = "Create a password.";
+    else if (!passwordAcceptable(pass)) next.pass = "Use at least 8 characters with letters and numbers.";
     if (!confirm) next.confirm = "Re-enter your password.";
     else if (pass !== confirm) next.confirm = "Passwords don't match.";
     if (!agreed) next.agreed = "Please accept the Terms of Service to continue.";
@@ -86,11 +88,12 @@ export default function SignupScreen({ navigation }: Props) {
         <Text style={styles.sub}>Join thousands of Filipino families managing bills smartly.</Text>
       </View>
 
-      <Field label="First name" value={firstName} onChange={edit("firstName", setFirstName)} placeholder="Juan" error={errors.firstName} />
-      <Field label="Last name" value={lastName} onChange={edit("lastName", setLastName)} placeholder="dela Cruz" error={errors.lastName} />
-      <Field label="Email address" value={email} onChange={edit("email", setEmail)} placeholder="juan@email.com" keyboardType="email-address" error={errors.email} />
-      <Field label="Password" value={pass} onChange={edit("pass", setPass)} placeholder="At least 8 characters" secureTextEntry error={errors.pass} />
-      <Field label="Confirm password" value={confirm} onChange={edit("confirm", setConfirm)} placeholder="Re-enter your password" secureTextEntry error={errors.confirm} />
+      <Field label="First name" value={firstName} onChange={edit("firstName", setFirstName)} placeholder="Juan" error={errors.firstName} required />
+      <Field label="Last name" value={lastName} onChange={edit("lastName", setLastName)} placeholder="dela Cruz" error={errors.lastName} required />
+      <Field label="Email address" value={email} onChange={edit("email", setEmail)} placeholder="juan@email.com" keyboardType="email-address" error={errors.email} required />
+      <Field label="Password" value={pass} onChange={edit("pass", setPass)} placeholder="At least 8 characters" secureTextEntry error={errors.pass} required />
+      <PasswordStrength password={pass} />
+      <Field label="Confirm password" value={confirm} onChange={edit("confirm", setConfirm)} placeholder="Re-enter your password" secureTextEntry error={errors.confirm} required />
 
       <Pressable
         onPress={() => {

@@ -13,7 +13,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Privacy">;
 const SECTIONS = [
   {
     title: "What we collect",
-    body: "Your name and email, your household details (family size, housing type, earners and income ranges), your bills and budget ranges, and your daily food and transport costs.",
+    body: "Your name and email, your household details (family size, housing type, earners and their income), your bills and their amounts, and your daily food and transport costs.",
   },
   {
     title: "Bill photos",

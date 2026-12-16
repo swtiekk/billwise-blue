@@ -8,8 +8,14 @@ import { useTextScale } from "../context/TextSizeContext";
 import { PressableScale } from "./Motion";
 
 // ── Field label ──────────────────────────────────────────────────
-export function FL({ children }: { children: string }) {
-  return <Text style={styles.fieldLabel}>{children}</Text>;
+/** Required fields get a red * after the label (panel comment #1). */
+export function FL({ children, required }: { children: string; required?: boolean }) {
+  return (
+    <Text style={styles.fieldLabel}>
+      {children}
+      {required ? <Text style={styles.req}> *</Text> : null}
+    </Text>
+  );
 }
 
 // ── Field: text input ────────────────────────────────────────────
@@ -20,6 +26,7 @@ export function Field({
   placeholder,
   keyboardType = "default",
   secureTextEntry = false,
+  required,
   error,
 }: {
   label: string;
@@ -28,6 +35,8 @@ export function Field({
   placeholder?: string;
   keyboardType?: "default" | "email-address" | "numeric" | "phone-pad";
   secureTextEntry?: boolean;
+  /** Marks the label with a red * (the screen still checks the value before saving). */
+  required?: boolean;
   /** Shown under the input in red, and turns the border red. Put the message on the field that is wrong. */
   error?: string | null;
 }) {
@@ -36,7 +45,7 @@ export function Field({
   const [shown, setShown] = useState(false);
   return (
     <View style={{ marginBottom: 16 }}>
-      <FL>{label}</FL>
+      <FL required={required}>{label}</FL>
       <View style={{ justifyContent: "center" }}>
         <TextInput
           value={value}
@@ -78,16 +87,18 @@ export function Sel({
   value,
   onChange,
   options,
+  required,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   options: string[];
+  required?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
     <View>
-      {label ? <FL>{label}</FL> : null}
+      {label ? <FL required={required}>{label}</FL> : null}
       <Pressable style={styles.select} onPress={() => setOpen(true)}>
         <Text style={{ fontSize: 14, color: C.primary, fontWeight: "600", flexShrink: 1 }} numberOfLines={1}>{value}</Text>
         <ChevronDown size={16} color={C.primary} />
@@ -155,6 +166,7 @@ export function Toggle({ on, onToggle }: { on: boolean; onToggle: () => void }) 
 }
 
 const styles = StyleSheet.create({
+  req: { color: C.red, fontWeight: "700" },
   eye: { position: "absolute", right: 6, width: 40, height: 40, alignItems: "center", justifyContent: "center" },
   fieldLabel: {
     fontSize: 12,

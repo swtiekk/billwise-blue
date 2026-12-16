@@ -1,4 +1,5 @@
 import { toISO } from "./dates";
+import { isHoliday, previousWorkingDay } from "../constants/holidays";
 
 interface Schedule {
   frequency: string;
@@ -7,13 +8,10 @@ interface Schedule {
   payday2: number | null;
 }
 
-/** Same rules as the backend (api/payday.py): weekend paydays move to the Friday before. */
+/** Same rules as the backend (api/payday.py): a payday on a weekend or a holiday moves to the working day before. */
 function payDate(year: number, month: number, day: number): Date {
   const last = new Date(year, month + 1, 0).getDate();
-  const d = new Date(year, month, Math.min(day, last));
-  if (d.getDay() === 6) d.setDate(d.getDate() - 1);
-  if (d.getDay() === 0) d.setDate(d.getDate() - 2);
-  return d;
+  return previousWorkingDay(new Date(year, month, Math.min(day, last)));
 }
 
 /** True when the schedule has everything its frequency needs. */
@@ -29,10 +27,15 @@ export function nextPaydayISO(s: Schedule, now: Date = new Date()): string | nul
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
   if (s.frequency === "Weekly") {
+    // The weekday picked; if that date is a holiday it is paid on the working day before.
     const mondayBased = (today.getDay() + 6) % 7;
-    const next = new Date(today);
-    next.setDate(today.getDate() + (((s.paydayWeekday as number) - mondayBased + 7) % 7));
-    return toISO(next);
+    for (let weeks = 0; weeks < 3; weeks++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + (((s.paydayWeekday as number) - mondayBased + 7) % 7) + 7 * weeks);
+      const paid = isHoliday(d) ? previousWorkingDay(d) : d;
+      if (paid.getTime() >= today.getTime()) return toISO(paid);
+    }
+    return null;
   }
 
   const days = s.frequency === "Monthly" ? [s.payday1 as number] : [s.payday1 as number, s.payday2 as number];

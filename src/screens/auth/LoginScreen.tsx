@@ -134,8 +134,8 @@ export default function LoginScreen({ navigation }: Props) {
       </View>
 
       <View style={styles.form}>
-        <Field label="Email address" value={email} onChange={setEmail} placeholder="juan@email.com" keyboardType="email-address" />
-        <Field label="Password" value={pass} onChange={setPass} placeholder="Your password" secureTextEntry />
+        <Field label="Email address" value={email} onChange={setEmail} placeholder="juan@email.com" keyboardType="email-address" required />
+        <Field label="Password" value={pass} onChange={setPass} placeholder="Your password" secureTextEntry required />
 
         <Pressable style={{ alignSelf: "flex-end", marginBottom: 10 }}>
           <Text style={styles.forgot}>Forgot password?</Text>

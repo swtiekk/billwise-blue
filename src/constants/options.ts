@@ -11,7 +11,32 @@ export function normalizeHousing(h: string | null | undefined): string {
 
 // A dependent is just a relationship. They are automatically dependents of the household's earners,
 // so there is no name to type and no earner to link.
-export const DEPENDENT_RELATIONSHIPS = ["Child", "Parent", "Grandparent"];
+// Relationship to the account owner (panel comments #4-#6). A spouse who works is added as an earner,
+// a spouse who doesn't as a dependent. The account owner is always the first earner ("Self").
+export const DEPENDENT_RELATIONSHIPS = ["Spouse", "Child", "Parent", "Grandparent", "Sibling", "Other relative"];
+export const EARNER_RELATIONSHIPS = ["Spouse", "Child", "Parent", "Sibling", "Other relative"];
+// Food and transport can be entered per day, week or month (panel comment #8).
+// The backend always gets the per-day amount; a month counts as 30 days.
+export const EXPENSE_PERIODS = ["Per day", "Per week", "Per month"] as const;
+export type ExpensePeriod = (typeof EXPENSE_PERIODS)[number];
+const PERIOD_DAYS: Record<ExpensePeriod, number> = { "Per day": 1, "Per week": 7, "Per month": 30 };
+const PERIOD_KEY: Record<ExpensePeriod, "day" | "week" | "month"> = { "Per day": "day", "Per week": "week", "Per month": "month" };
+
+/** Amount entered for a period -> amount per day (2 decimals). */
+export const toPerDay = (amount: string | number, period: ExpensePeriod) =>
+  Math.round((Number(amount) / PERIOD_DAYS[period]) * 100) / 100;
+
+/** Stored per-day amount -> the amount for the period it was entered in (whole pesos for week/month). */
+export const fromPerDay = (perDay: string | number, period: ExpensePeriod) => {
+  const v = Number(perDay) * PERIOD_DAYS[period];
+  return period === "Per day" ? v : Math.round(v);
+};
+
+export const periodKey = (p: ExpensePeriod) => PERIOD_KEY[p];
+export const periodFromKey = (k?: string | null): ExpensePeriod =>
+  k === "week" ? "Per week" : k === "month" ? "Per month" : "Per day";
+
+export const OWNER_RELATIONSHIP = "Self";
 /** Only for dependents saved before relationships were stored (older households kept just a count). */
 export const LEGACY_DEPENDENT_RELATIONSHIP = "Dependent";
 
@@ -51,31 +76,20 @@ export const INCOME_QUESTION: Record<string, string> = {
   Monthly: "How much do you receive every month?",
 };
 
-export interface IncomeBand {
-  label: string;
-  value: string; // "min-max", stored in Income.range_amount
-  min: number;
-  max: number;
+// Income is one exact amount per payday (panel comment #9), typed by the user.
+// The backend saves it in Income.income_amount (a decimal).
+
+/** "15000" -> 15000 for Income.income_amount; null when it isn't a valid amount. */
+export function incomeToAmount(amount: string): number | null {
+  const n = Number(String(amount).replace(/[,\s]/g, ""));
+  return amount.trim() !== "" && Number.isFinite(n) && n >= 0 ? n : null;
 }
 
-// Income per payday. Edit this list to change the dropdown.
-export const INCOME_BANDS: IncomeBand[] = [
-  { label: "Below ₱5,000", value: "0-5000", min: 0, max: 5000 },
-  { label: "₱5,000 – ₱10,000", value: "5000-10000", min: 5000, max: 10000 },
-  { label: "₱10,000 – ₱15,000", value: "10000-15000", min: 10000, max: 15000 },
-  { label: "₱15,000 – ₱20,000", value: "15000-20000", min: 15000, max: 20000 },
-  { label: "₱20,000 – ₱30,000", value: "20000-30000", min: 20000, max: 30000 },
-  { label: "₱30,000 – ₱50,000", value: "30000-50000", min: 30000, max: 50000 },
-  { label: "₱50,000 – ₱100,000", value: "50000-100000", min: 50000, max: 100000 },
-];
-
-export const bandFor = (label: string) => INCOME_BANDS.find((b) => b.label === label);
-
-/** "5000.00-10000.00" (as saved by the backend) -> the matching band, if there is one. */
-export function bandForRange(range: string | null | undefined): IncomeBand | undefined {
-  const [lo, hi] = (range ?? "").replace(/[,\s]/g, "").split("-").map(Number);
-  if (!Number.isFinite(lo) || !Number.isFinite(hi)) return undefined;
-  return INCOME_BANDS.find((b) => b.min === lo && b.max === hi);
+/** "15000.00" from the backend -> "15000" for the text field. */
+export function incomeFromAmount(value: string | number | null | undefined): string {
+  if (value == null || String(value).trim() === "") return "";
+  const n = Number(value);
+  return Number.isFinite(n) ? String(Math.round(n * 100) / 100) : "";
 }
 
 // Names line up with the keywords in classify_bill() on the backend
